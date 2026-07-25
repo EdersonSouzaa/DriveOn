@@ -1,0 +1,82 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum TipoUsuario {
+  CLIENTE
+  ADMINISTRADOR
+}
+
+enum StatusCarro {
+  DISPONIVEL
+  ALUGADO
+  MANUTENCAO
+  INATIVO
+}
+
+enum StatusLocacao {
+  ATIVA
+  FINALIZADA
+  CANCELADA
+}
+
+model User {
+  id                Int         @id @default(autoincrement())
+  nome              String
+  email             String      @unique
+  senha             String
+  tipoUsuario       TipoUsuario
+  cpf               String?
+  cnh               String?
+  telefone          String?
+  cargo             String?
+  codigoVerificacao String?
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+
+  rentals Rental[]
+
+  @@map("usuarios")
+}
+
+model Car {
+  id          Int         @id @default(autoincrement())
+  nome        String
+  placa       String      @unique
+  categoria   String
+  combustivel String
+  cambio      String
+  lugares     Int
+  precoDiaria Decimal     @db.Decimal(10, 2)
+  destaque    String?
+  descricao   String?     @db.Text
+  imagem      String?
+  status      StatusCarro @default(DISPONIVEL)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  rentals Rental[]
+
+  @@map("carros")
+}
+
+model Rental {
+  id         Int           @id @default(autoincrement())
+  userId     Int
+  carId      Int
+  retirada   DateTime
+  devolucao  DateTime
+  valorTotal Decimal       @db.Decimal(10, 2)
+  status     StatusLocacao @default(ATIVA)
+  createdAt  DateTime      @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  car  Car  @relation(fields: [carId], references: [id], onDelete: Restrict)
+
+  @@map("locacoes")
+}

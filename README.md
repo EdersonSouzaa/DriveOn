@@ -55,42 +55,44 @@ O objetivo principal do **DriveOn** é:
 
 ### Pré-requisitos
 
-- Node.js (versão 14 ou superior)
-- MySQL (para banco de dados local) ou conta no Railway para hospedagem do DB
+- Node.js 18+
+- PostgreSQL (local) ou uma instância na nuvem (ex: Render)
 
 ### Passos para Execução
 
-1. **Clone ou baixe o repositório** (se aplicável) e navegue até a pasta `Sistema_DriveOn`.
+1. **Clone ou baixe o repositório** e navegue até a pasta `DriveOn`.
 
-2. **Instale as dependências:**
-   - Na raiz do projeto: `npm install`
-   - No backend: `cd backend && npm install`
-   - No frontend: `cd ../frontend && npm install`
+2. **Instale as dependências do backend e do frontend:**
+   ```bash
+   npm run install:all
+   ```
 
 3. **Configure o banco de dados:**
-   - Para local: Instale e configure um servidor MySQL. Crie um banco de dados (ex: `driveon`).
-   - Defina as variáveis de ambiente no arquivo `.env` na pasta `backend`:
+   - Crie um banco PostgreSQL local (ex: `driveon`) ou use um provedor na nuvem.
+   - Copie `backend/.env.example` para `backend/.env` e ajuste a `DATABASE_URL`:
      ```
-     MYSQLDATABASE=driveon
-     MYSQLUSER=seu_usuario
-     MYSQLPASSWORD=sua_senha
-     MYSQLHOST=localhost
-     MYSQLPORT=3306
+     DATABASE_URL="postgresql://usuario:senha@localhost:5432/driveon"
      PORT=3001
      ```
-   - Para Railway: Configure as variáveis conforme sua conta.
 
-4. **Execute o sistema:**
-   - Na raiz do projeto: `npm start`
-   - Isso iniciará o backend e o servidor na porta 3001.
+4. **Rode as migrations e o seed inicial (cria os carros de exemplo):**
+   ```bash
+   npm run prisma:migrate
+   npm run seed
+   ```
 
-5. **Acesse o sistema:**
-   - Abra o navegador e vá para `http://localhost:3001`
+5. **Suba o backend e o frontend juntos, em modo desenvolvimento:**
+   ```bash
+   npm run dev
+   ```
+   - Backend (API): `http://localhost:3001`
+   - Frontend (Vite): `http://localhost:3000` (com proxy de `/api` para o backend)
 
-### Desenvolvimento
-
-- Para desenvolvimento com hot reload no backend: `cd backend && npm run dev`
-- Para servir apenas o frontend: `cd frontend && npm start` (porta 3000)
+6. **Build de produção:**
+   ```bash
+   npm run build      # gera frontend/dist
+   NODE_ENV=production npm start   # backend serve a API e o frontend buildado na porta 3001
+   ```
 
 ### 📊 Relatórios e Controle
 
@@ -104,33 +106,47 @@ O objetivo principal do **DriveOn** é:
 
 ### Front-end
 
-* HTML5
-* CSS3
-* JavaScript
-* Bootstrap
+* React 18
+* Vite
+* React Router
+* Bootstrap (grid/utilitários)
 
 ### Back-end
 
 * Node.js
 * Express
+* Prisma ORM
 
 ### Banco de Dados
 
-* MySQL
+* PostgreSQL
 
-## 📂 Estrutura do Projeto (Exemplo)
+## 📂 Estrutura do Projeto
 
 ```bash
 DriveOn/
 ├── backend/
-│   ├── controllers/
-│   ├── routes/
-│   ├── models/
+│   ├── prisma/
+│   │   ├── schema.prisma
+│   │   └── seed.js
+│   ├── src/
+│   │   ├── controllers/
+│   │   ├── routes/
+│   │   ├── middlewares/
+│   │   ├── lib/
+│   │   └── app.js
 │   └── server.js
 ├── frontend/
-│   ├── assets/
-│   ├── pages/
-│   └── index.html
+│   ├── public/assets/
+│   └── src/
+│       ├── api/
+│       ├── components/
+│       ├── context/
+│       ├── pages/
+│       │   └── admin/
+│       ├── styles/
+│       ├── App.jsx
+│       └── main.jsx
 └── README.md
 ```
 
