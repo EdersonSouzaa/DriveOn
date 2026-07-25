@@ -1,45 +1,79 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+import '../styles/home.css';
+
+const NAV_LINKS = [
+  { href: '#frota', label: 'Frota' },
+  { href: '#como-funciona', label: 'Como funciona' },
+  { href: '#depoimentos', label: 'Depoimentos' },
+];
 
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const { user, logout } = useAuth();
+
+  useEffect(() => {
+    function onScroll() {
+      setScrolled(window.scrollY > 12);
+    }
+    onScroll();
+    window.addEventListener('scroll', onScroll);
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   function closeMenu() {
     setMenuOpen(false);
   }
 
+  const dashboardPath = user?.tipoUsuario === 'ADMINISTRADOR' ? '/tela_admin' : '/tela_usuario';
+  const initial = user?.nome ? user.nome.charAt(0).toUpperCase() : 'U';
+
   return (
-    <header className="header">
-      <div className="container header-content d-flex justify-content-between align-items-center p-3 p-md-4">
-        <Link to="/" className="logo d-flex align-items-center text-decoration-none">
-          <div className="logo-box me-2 d-flex justify-content-center align-items-center">
-            <img
-              src="/assets/icon_logo.png"
-              alt="Logo DriveOn"
-              style={{ width: '55%', height: '55%' }}
-            />
+    <nav className={`ld-nav${scrolled ? ' ld-nav--scrolled' : ''}`}>
+      <div className="ld-nav-inner">
+        <Link to="/" className="ld-logo" onClick={closeMenu}>
+          <div className="ld-logo-box">
+            <img src="/assets/icon_logo.png" alt="Logo DriveOn" style={{ width: '55%', height: '55%' }} />
           </div>
-          <h1 className="logo-text m-0">DriveOn</h1>
+          <h1 className="ld-logo-text">DriveOn</h1>
         </Link>
 
-        <nav className="nav d-none d-md-flex" />
+        <div className="ld-nav-links">
+          {NAV_LINKS.map((link) => (
+            <a key={link.href} href={link.href} className="ld-nav-link">
+              {link.label}
+            </a>
+          ))}
+        </div>
 
-        <div className={`auth-buttons d-none d-md-flex align-items-center${menuOpen ? ' auth-open' : ''}`}>
-          <Link to="/login" className="btn-login text-decoration-none px-3 py-2 me-2" onClick={closeMenu}>
-            Entrar
-          </Link>
-          <Link
-            to="/signup"
-            className="btn-signup text-white text-decoration-none px-3 py-2 ms-2"
-            onClick={closeMenu}
-          >
-            Cadastrar
-          </Link>
+        <div className="ld-nav-actions">
+          {user ? (
+            <div className="ld-nav-user">
+              <Link to={dashboardPath} className="ld-btn-text">
+                Meu painel
+              </Link>
+              <button type="button" className="ld-btn-pill" onClick={logout}>
+                Sair
+              </button>
+              <div className="ld-nav-avatar">{initial}</div>
+            </div>
+          ) : (
+            <>
+              <Link to="/login" className="ld-btn-text">
+                Entrar
+              </Link>
+              <Link to="/signup" className="ld-btn-pill">
+                Cadastrar
+              </Link>
+            </>
+          )}
         </div>
 
         <button
-          className={`menu-button d-flex d-md-none${menuOpen ? ' menu-open' : ''}`}
-          aria-label="Toggle menu"
+          className={`ld-menu-btn${menuOpen ? ' is-open' : ''}`}
+          aria-label="Alternar menu"
           type="button"
           onClick={() => setMenuOpen((open) => !open)}
         >
@@ -48,6 +82,43 @@ export default function Navbar() {
           <span></span>
         </button>
       </div>
-    </header>
+
+      {menuOpen && (
+        <div className="ld-mobile-menu">
+          {NAV_LINKS.map((link) => (
+            <a key={link.href} href={link.href} className="ld-nav-link" onClick={closeMenu}>
+              {link.label}
+            </a>
+          ))}
+
+          {user ? (
+            <div className="ld-actions-row">
+              <Link to={dashboardPath} className="ld-btn-text" onClick={closeMenu}>
+                Meu painel
+              </Link>
+              <button
+                type="button"
+                className="ld-btn-pill"
+                onClick={() => {
+                  logout();
+                  closeMenu();
+                }}
+              >
+                Sair
+              </button>
+            </div>
+          ) : (
+            <div className="ld-actions-row">
+              <Link to="/login" className="ld-btn-text" onClick={closeMenu}>
+                Entrar
+              </Link>
+              <Link to="/signup" className="ld-btn-pill" onClick={closeMenu}>
+                Cadastrar
+              </Link>
+            </div>
+          )}
+        </div>
+      )}
+    </nav>
   );
 }

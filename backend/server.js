@@ -3,7 +3,7 @@ require('dotenv').config();
 const app = require('./src/app');
 const prisma = require('./src/lib/prisma');
 
-const PORT = process.env.PORT || 3001;
+const PORT = process.env.PORT || 3002;
 
 async function start() {
   try {
