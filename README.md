@@ -2,7 +2,7 @@
 
 ## 📌 Sobre o Projeto
 
-O **DriveOn** é um sistema web desenvolvido para **gestão e locação de veículos**, com foco em simplicidade, organização e eficiência. Ele permite que empresas de aluguel de carros controlem sua frota, clientes e contratos de locação de forma centralizada e intuitiva.
+O **DriveOn** é um sistema web ficticio desenvolvido para **gestão e locação de veículos**, com foco em simplicidade, organização e eficiência. Ele permite que empresas de aluguel de carros controlem sua frota, clientes e contratos de locação de forma centralizada e intuitiva.
 
 Este projeto foi idealizado para aplicação de conhecimentos práticos das ferramentas
 
