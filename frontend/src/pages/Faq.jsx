@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import ClientLayout from '../components/ClientLayout';
-import '../styles/tela_duvidas.css';
+import PageHead from '../components/PageHead';
+import Icon from '../components/ui/Icon';
 
 const FAQS = [
   {
@@ -77,27 +78,36 @@ export default function Faq() {
   const [openIndex, setOpenIndex] = useState(null);
 
   return (
-    <ClientLayout active="duvidas">
-      <p className="titulo_duvidas">Dúvidas rápidas</p>
-      <p className="subtitulo_duvidas">Atualize-se sobre as principais dúvidas entre os clientes</p>
+    <ClientLayout>
+      <PageHead
+        title="Dúvidas rápidas"
+        subtitle="Atualize-se sobre as principais dúvidas entre os clientes"
+      />
 
-      <div className="container_duvidas">
-        {FAQS.map((faq, index) => (
-          <div
-            key={faq.pergunta}
-            className={`card1_duvida${openIndex === index ? ' active' : ''}`}
-          >
-            <div
-              className="header_duvida"
-              onClick={() => setOpenIndex(openIndex === index ? null : index)}
-            >
-              <p>{faq.pergunta}</p>
-              <img src="/assets/dropdown_icone.png" alt="dropdown" className="dropdown-icon" />
-            </div>
-            <div className="conteudo_duvida">{faq.resposta}</div>
-          </div>
-        ))}
-      </div>
+      <div className="faq">
+        {FAQS.map((faq, index) => {
+          const open = openIndex === index;
+          return (
+            <section key={faq.pergunta} className={`faq__item${open ? ' is-open' : ''}`}>
+              <h2>
+                <button
+                  type="button"
+                  id={`faq-botao-${index}`}
+                  aria-expanded={open}
+                  aria-controls={`faq-${index}`}
+                  onClick={() => setOpenIndex(open ? null : index)}
+                >
+                  {faq.pergunta}
+                  <Icon name="plus" size={24} />
+                </button>
+              </h2>
+              <div className="faq__answer" id={`faq-${index}`} role="region" aria-labelledby={`faq-botao-${index}`}>
+                <div>{faq.resposta}</div>
+              </div>
+            </section>
+          );
+        })}
+        </div>
     </ClientLayout>
   );
 }

@@ -1,0 +1,185 @@
+<!doctype html>
+<!-- Ferramenta de desenvolvimento: mostra a landing page inteira em uma tela.
+     Só existe no `npm run dev`; o build de produção não inclui este arquivo. -->
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="/assets/brand/favicon.svg" type="image/svg+xml" />
+    <title>DriveOn: visão geral da landing page</title>
+    <style>
+      @font-face {
+        font-family: 'Instrument Sans';
+        src: url('/fonts/instrument-sans.woff2') format('woff2');
+        font-weight: 400 700;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      body {
+        display: grid;
+        grid-template-rows: auto minmax(0, 1fr);
+        height: 100dvh;
+        overflow: hidden;
+        font: 500 14px/1.4 'Instrument Sans', system-ui, sans-serif;
+        color: #dfe8e4;
+        background: #26312d;
+      }
+      header {
+        display: flex;
+        justify-content: center;
+        gap: 8px;
+        padding: 8px;
+      }
+      button {
+        min-height: 32px;
+        padding: 0 16px;
+        border: 1px solid #7f8d88;
+        border-radius: 4px 99px 99px 4px;
+        font: inherit;
+        color: #fff;
+        background: none;
+        cursor: pointer;
+      }
+      button[aria-pressed='true'] {
+        color: #0b2a20;
+        border-color: #cdc0f7;
+        background: #cdc0f7;
+      }
+      button:focus-visible {
+        outline: 2px solid #cdc0f7;
+        outline-offset: 2px;
+      }
+      #palco {
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        gap: 12px;
+        min-height: 0;
+        padding: 0 12px 12px;
+      }
+      .coluna {
+        position: relative;
+        flex: none;
+        overflow: hidden;
+        background: #fff;
+      }
+      iframe {
+        position: absolute;
+        left: 0;
+        width: 1440px;
+        border: 0;
+        transform-origin: 0 0;
+        pointer-events: none;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <button type="button" data-modo="colunas" aria-pressed="true">Em colunas</button>
+      <button type="button" data-modo="tira" aria-pressed="false">Tira única</button>
+    </header>
+    <main id="palco" aria-label="Landing page completa"></main>
+
+    <script type="module">
+      const LARGURA = 1440;
+      const VAO = 12;
+      const MAX = 5;
+      const palco = document.getElementById('palco');
+      let modo = 'colunas';
+      let blocos = [];
+      let total = 0;
+
+      const colunas = Array.from({ length: MAX }, () => {
+        const coluna = document.createElement('div');
+        coluna.className = 'coluna';
+        coluna.hidden = true;
+        coluna.inert = true;
+        const quadro = document.createElement('iframe');
+        quadro.title = 'Landing page';
+        quadro.style.height = '900px';
+        coluna.append(quadro);
+        palco.append(coluna);
+        return { coluna, quadro };
+      });
+
+      // Divide os blocos em n colunas, na ordem, com a maior coluna o mais baixa possível.
+      function dividir(n) {
+        let melhor = null;
+        (function tentar(inicio, resto, cortes) {
+          if (resto === 1) {
+            const pontos = [...cortes, total];
+            const maior = Math.max(...pontos.map((fim, i) => fim - (i ? pontos[i - 1] : 0)));
+            if (!melhor || maior < melhor.maior) melhor = { pontos, maior };
+            return;
+          }
+          for (let i = inicio; i < blocos.length; i += 1) tentar(i + 1, resto - 1, [...cortes, blocos[i]]);
+        })(1, n, []);
+        return melhor;
+      }
+
+      function desenhar() {
+        if (!total) return;
+        const largura = palco.clientWidth - 2 * VAO;
+        const altura = palco.clientHeight - VAO;
+        let escolha = null;
+        for (let n = 1; n <= (modo === 'tira' ? 1 : MAX); n += 1) {
+          const divisao = dividir(n);
+          if (!divisao) break;
+          const escala = Math.min((largura - VAO * (n - 1)) / n / LARGURA, altura / divisao.maior);
+          if (!escolha || escala > escolha.escala) escolha = { ...divisao, escala };
+        }
+        colunas.forEach(({ coluna, quadro }, i) => {
+          const fim = escolha.pontos[i];
+          coluna.style.display = fim ? '' : 'none';
+          if (!fim) return;
+          const inicio = i ? escolha.pontos[i - 1] : 0;
+          coluna.style.width = `${LARGURA * escolha.escala}px`;
+          coluna.style.height = `${(fim - inicio) * escolha.escala}px`;
+          quadro.style.height = `${total}px`;
+          quadro.style.transform = `translateY(${-inicio * escolha.escala}px) scale(${escolha.escala})`;
+        });
+      }
+
+      function medir(doc) {
+        const partes = [...doc.querySelectorAll('.landing > main > *, .landing > .footer')];
+        if (!partes.length) return;
+        // A busca fica sobre o hero, então os dois nunca são separados.
+        blocos = partes
+          .filter((el) => !el.matches('.hero__search'))
+          .map((el) => Math.round(el.getBoundingClientRect().top + doc.defaultView.scrollY));
+        total = Math.round(partes.at(-1).getBoundingClientRect().bottom + doc.defaultView.scrollY);
+        desenhar();
+      }
+
+      colunas.forEach(({ coluna, quadro }, i) => {
+        coluna.hidden = false;
+        quadro.addEventListener('load', () => {
+          const doc = quadro.contentDocument;
+          const estilo = doc.createElement('style');
+          // Mantém o hero com a altura de uma tela de 900px, mesmo com o quadro esticado.
+          estilo.textContent = '@media(min-width:64rem){.hero__photo{height:744px!important}} html{overflow:hidden}';
+          doc.head.append(estilo);
+          const carregarFotos = () => doc.querySelectorAll('img[loading=lazy]').forEach((img) => (img.loading = 'eager'));
+          new MutationObserver(carregarFotos).observe(doc.body, { childList: true, subtree: true });
+          carregarFotos();
+          if (i === 0) {
+            new ResizeObserver(() => medir(doc)).observe(doc.body);
+            medir(doc);
+          }
+        });
+        quadro.src = '/';
+      });
+
+      document.querySelectorAll('button').forEach((botao, _, todos) =>
+        botao.addEventListener('click', () => {
+          modo = botao.dataset.modo;
+          todos.forEach((b) => b.setAttribute('aria-pressed', b === botao));
+          desenhar();
+        }),
+      );
+      window.addEventListener('resize', desenhar);
+    </script>
+  </body>
+</html>

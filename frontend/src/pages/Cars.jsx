@@ -1,19 +1,16 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import ClientLayout from '../components/ClientLayout';
+import PageHead from '../components/PageHead';
+import Alert from '../components/ui/Alert';
+import CarPhoto from '../components/ui/CarPhoto';
+import CarSpecs from '../components/ui/CarSpecs';
+import Field from '../components/ui/Field';
+import Icon from '../components/ui/Icon';
+import Modal from '../components/ui/Modal';
 import { useAuth } from '../context/AuthContext';
 import { carsApi } from '../api/carsApi';
 import { rentalsApi } from '../api/rentalsApi';
-import '../styles/tela_carros.css';
-
-const badgeMap = {
-  Popular: 'badge-popular',
-  Luxo: 'badge-oferta',
-  Offroad: 'badge-offroad',
-  Urbano: 'badge-urbano',
-  Exotico: 'badge-exotico',
-  Premium: 'badge-premium',
-};
 
 const currencyFormatter = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
 const formatCurrency = (value) => currencyFormatter.format(Number(value) || 0);
@@ -21,21 +18,27 @@ const formatCurrency = (value) => currencyFormatter.format(Number(value) || 0);
 export default function Cars() {
   const { user } = useAuth();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
 
   const [cars, setCars] = useState([]);
-  const [filters, setFilters] = useState({
-    search: '',
-    categoria: '',
+  // A busca da página inicial chega pela URL: ?busca=&categoria=&ate=
+  const [filters, setFilters] = useState(() => ({
+    search: searchParams.get('busca') || '',
+    categoria: searchParams.get('categoria') || '',
     combustivel: '',
     cambio: '',
-    maxPrice: '',
-  });
+    maxPrice: searchParams.get('ate') || '',
+  }));
 
   const [detailsCar, setDetailsCar] = useState(null);
   const [reserveCar, setReserveCar] = useState(null);
   const [reserveStart, setReserveStart] = useState('');
   const [reserveEnd, setReserveEnd] = useState('');
+  const [reserveError, setReserveError] = useState('');
+  const [reserving, setReserving] = useState(false);
   const [popup, setPopup] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
 
   useEffect(() => {
     loadCars();
@@ -45,8 +48,12 @@ export default function Cars() {
     try {
       const data = await carsApi.list();
       setCars(data.filter((car) => car.status === 'DISPONIVEL'));
+      setLoadError('');
     } catch (error) {
       console.error('Erro ao buscar carros:', error);
+      setLoadError(error.message);
+    } finally {
+      setLoading(false);
     }
   }
 
@@ -79,16 +86,18 @@ export default function Cars() {
     setReserveCar(car);
     setReserveStart('');
     setReserveEnd('');
+    setReserveError('');
   }
 
   async function handleReserveSubmit(e) {
     e.preventDefault();
 
     if (!reserveStart || !reserveEnd) {
-      alert('Selecione as datas.');
+      setReserveError('Selecione as datas.');
       return;
     }
 
+    setReserving(true);
     try {
       await rentalsApi.create({
         userId: user.id,
@@ -113,247 +122,219 @@ export default function Cars() {
         title: 'Carro indisponível',
         text: error.message || 'Este veículo não está mais disponível para locação.',
       });
+    } finally {
+      setReserving(false);
     }
   }
 
   return (
-    <ClientLayout active="carros">
-      <header className="page-header">
-        <div className="page-header__texts">
-          <p className="eyebrow">Catálogo DriveOn</p>
-          <h1>Carros disponíveis para locação</h1>
-          <p className="subtitle">
-            Escolha o veículo ideal e inicie sua próxima viagem com segurança, conforto e suporte 24h.
-          </p>
-        </div>
+    <ClientLayout>
+      <PageHead
+        title="Carros disponíveis para locação"
+        subtitle="Escolha o veículo ideal e inicie sua próxima viagem com segurança, conforto e suporte 24h."
+      >
+        <p className="tally" aria-live="polite">
+          Disponíveis agora <strong>{filteredCars.length}</strong> veículos
+        </p>
+      </PageHead>
 
-        <div className="status-chip" aria-live="polite">
-          <p className="status-chip__label">Disponíveis agora</p>
-          <p className="status-chip__value">
-            <span>{filteredCars.length}</span> veículos
-          </p>
-        </div>
-      </header>
-
-      <section className="filters-panel" aria-label="Filtros de busca">
-        <div className="input-group input-group--search">
-          <label htmlFor="filter-search">Buscar modelo ou categoria</label>
-          <div className="input-wrapper">
-            <i className="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+      <div className="catalog">
+        <section className="filters" aria-label="Filtros de busca">
+          <Field
+            label="Buscar modelo ou categoria"
+            icon={<Icon name="search" />}
+          >
             <input
               type="text"
-              id="filter-search"
               placeholder="Ex: SUV, Mini Cooper, luxo..."
               autoComplete="off"
               value={filters.search}
               onChange={(e) => updateFilter('search', e.target.value)}
             />
-          </div>
-        </div>
+          </Field>
 
-        <div className="input-group">
-          <label htmlFor="filter-category">Categoria</label>
-          <select
-            id="filter-category"
-            value={filters.categoria}
-            onChange={(e) => updateFilter('categoria', e.target.value)}
-          >
-            <option value="">Todas</option>
-            <option value="SUV">SUV</option>
-            <option value="Urbano">Urbano</option>
-            <option value="Luxo">Luxo</option>
-          </select>
-        </div>
+          <Field label="Categoria">
+            <select value={filters.categoria} onChange={(e) => updateFilter('categoria', e.target.value)}>
+              <option value="">Todas</option>
+              <option value="SUV">SUV</option>
+              <option value="Urbano">Urbano</option>
+              <option value="Luxo">Luxo</option>
+            </select>
+          </Field>
 
-        <div className="input-group">
-          <label htmlFor="filter-fuel">Combustível</label>
-          <select
-            id="filter-fuel"
-            value={filters.combustivel}
-            onChange={(e) => updateFilter('combustivel', e.target.value)}
-          >
-            <option value="">Todos</option>
-            <option value="Gasolina">Gasolina</option>
-            <option value="Híbrido">Híbrido</option>
-          </select>
-        </div>
+          <Field label="Combustível">
+            <select value={filters.combustivel} onChange={(e) => updateFilter('combustivel', e.target.value)}>
+              <option value="">Todos</option>
+              <option value="Gasolina">Gasolina</option>
+              <option value="Híbrido">Híbrido</option>
+            </select>
+          </Field>
 
-        <div className="input-group">
-          <label htmlFor="filter-transmission">Câmbio</label>
-          <select
-            id="filter-transmission"
-            value={filters.cambio}
-            onChange={(e) => updateFilter('cambio', e.target.value)}
-          >
-            <option value="">Todos</option>
-            <option value="Automático">Automático</option>
-            <option value="CVT">CVT</option>
-          </select>
-        </div>
+          <Field label="Câmbio">
+            <select value={filters.cambio} onChange={(e) => updateFilter('cambio', e.target.value)}>
+              <option value="">Todos</option>
+              <option value="Automático">Automático</option>
+              <option value="CVT">CVT</option>
+            </select>
+          </Field>
 
-        <div className="input-group">
-          <label htmlFor="filter-price">Valor até</label>
-          <div className="input-wrapper input-wrapper--suffix">
+          <Field label="Valor até" suffix="/ dia">
             <input
               type="number"
-              id="filter-price"
               placeholder="Qualquer"
               min="50"
               step="10"
               value={filters.maxPrice}
               onChange={(e) => updateFilter('maxPrice', e.target.value)}
             />
-            <span className="input-suffix">/ dia</span>
-          </div>
-        </div>
+          </Field>
 
-        <button className="btn-reset" type="button" onClick={clearFilters}>
-          <i className="fa-solid fa-rotate-left" aria-hidden="true"></i>
-          Limpar filtros
-        </button>
-      </section>
-
-      <section className="cards-grid" aria-live="polite">
-        {filteredCars.map((car) => (
-          <article className="car-card" key={car.id}>
-            <div className="car-card__image">
-              <img src={car.imagem} alt={car.nome} />
-              <span className={`badge ${badgeMap[car.destaque] || ''}`}>{car.destaque}</span>
-            </div>
-
-            <div className="car-card__content">
-              <h3 className="car-card__title">{car.nome}</h3>
-
-              <ul className="car-card__info">
-                <li>
-                  <i className="fa-solid fa-user"></i> {car.lugares}
-                </li>
-                <li>
-                  <i className="fa-solid fa-gas-pump"></i> {car.combustivel}
-                </li>
-                <li>
-                  <i className="fa-solid fa-car"></i> {car.categoria}
-                </li>
-              </ul>
-
-              <div className="car-card__price">
-                <strong>{formatCurrency(car.precoDiaria)}</strong>
-                <span>/ dia</span>
-              </div>
-
-              <div className="car-card__actions">
-                <button className="btn-link" type="button" onClick={() => setDetailsCar(car)}>
-                  Ver detalhes
-                </button>
-                <button className="btn-primary" type="button" onClick={() => openReserveModal(car)}>
-                  Reservar
-                </button>
-              </div>
-            </div>
-          </article>
-        ))}
-      </section>
-
-      {!filteredCars.length && (
-        <div className="empty-state">
-          <img src="/assets/question.png" alt="" />
-          <h3>Nenhum carro encontrado</h3>
-          <p>
-            Ajuste os filtros ou veja todos os veículos disponíveis para encontrar o modelo perfeito
-            para você.
-          </p>
-          <button type="button" className="btn-primary" onClick={clearFilters}>
-            Ver todos os carros
+          <button className="btn btn--line" type="button" onClick={clearFilters}>
+            <Icon name="reset" />
+            Limpar filtros
           </button>
+        </section>
+
+        <div className="catalog__list">
+          {loadError && <Alert>{loadError}</Alert>}
+
+          <section className="car-grid" aria-label="Catálogo DriveOn" aria-busy={loading}>
+            {loading && [1, 2, 3].map((n) => <div className="skeleton car-grid__skeleton" key={n} />)}
+
+            {filteredCars.map((car) => (
+              <article className="car-card" key={car.id}>
+                <div className="car-card__photo">
+                  <CarPhoto car={car} sizes="(min-width: 75rem) 34rem, (min-width: 48rem) 46vw, 92vw" />
+                  {car.destaque && <span className="tag">{car.destaque}</span>}
+                </div>
+
+                <div className="car-card__body">
+                  <h2>{car.nome}</h2>
+                  <p className="price">
+                    <strong>{formatCurrency(car.precoDiaria)}</strong> / dia
+                  </p>
+                  <CarSpecs car={car} />
+
+                  <div className="car-card__actions">
+                    <button className="btn btn--primary" type="button" onClick={() => openReserveModal(car)}>
+                      Reservar
+                    </button>
+                    <button className="btn btn--line" type="button" onClick={() => setDetailsCar(car)}>
+                      Ver detalhes
+                    </button>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </section>
+
+          {!loading && !loadError && !filteredCars.length && (
+            <div className="empty">
+              <h2>Nenhum carro encontrado</h2>
+              <p>
+                Ajuste os filtros ou veja todos os veículos disponíveis para encontrar o modelo perfeito
+                para você.
+              </p>
+              <button type="button" className="btn btn--primary" onClick={clearFilters}>
+                Ver todos os carros
+              </button>
+            </div>
+          )}
         </div>
-      )}
+      </div>
 
       {detailsCar && (
-        <section className="modal modal--open" role="dialog" aria-modal="true">
-          <div className="modal__dialog">
-            <button className="modal__close" onClick={() => setDetailsCar(null)}>
-              &times;
-            </button>
-            <div className="modal__body">
-              <p className="eyebrow">Detalhes do veículo</p>
-              <h2>{detailsCar.nome}</h2>
-              <p className="modal__description">{detailsCar.descricao}</p>
-              <ul className="details-list">
-                <li>
-                  <span>Categoria</span>
-                  <strong>{detailsCar.categoria}</strong>
-                </li>
-                <li>
-                  <span>Combustível</span>
-                  <strong>{detailsCar.combustivel}</strong>
-                </li>
-                <li>
-                  <span>Câmbio</span>
-                  <strong>{detailsCar.cambio}</strong>
-                </li>
-                <li>
-                  <span>Lugares</span>
-                  <strong>{detailsCar.lugares}</strong>
-                </li>
-              </ul>
+        <Modal
+          kicker="Detalhes do veículo"
+          title={detailsCar.nome}
+          variant="photo"
+          media={<CarPhoto car={detailsCar} alt="" sizes="(min-width: 60rem) 56rem, 100vw" />}
+          onClose={() => setDetailsCar(null)}
+        >
+          <p>{detailsCar.descricao}</p>
+          <dl className="details">
+            <div>
+              <dt>Categoria</dt>
+              <dd>{detailsCar.categoria}</dd>
             </div>
+            <div>
+              <dt>Combustível</dt>
+              <dd>{detailsCar.combustivel}</dd>
+            </div>
+            <div>
+              <dt>Câmbio</dt>
+              <dd>{detailsCar.cambio}</dd>
+            </div>
+            <div>
+              <dt>Lugares</dt>
+              <dd>{detailsCar.lugares}</dd>
+            </div>
+          </dl>
+          <div className="modal__buy">
+            <p className="price">
+              <strong>{formatCurrency(detailsCar.precoDiaria)}</strong> / dia
+            </p>
+            <button
+              type="button"
+              className="btn btn--primary"
+              onClick={() => {
+                setDetailsCar(null);
+                openReserveModal(detailsCar);
+              }}
+            >
+              Reservar
+            </button>
           </div>
-        </section>
+        </Modal>
       )}
 
       {reserveCar && (
-        <section className="modal modal--open" role="dialog" aria-modal="true">
-          <div className="modal__dialog">
-            <button className="modal__close" onClick={() => setReserveCar(null)}>
-              &times;
-            </button>
-            <div className="modal__body">
-              <p className="eyebrow">Reservar veículo</p>
-              <h2>{reserveCar.nome}</h2>
-              <form className="modal-form" onSubmit={handleReserveSubmit}>
-                <label className="modal-form__field">
-                  Nome completo
-                  <input type="text" required placeholder="Digite seu nome" defaultValue={user.nome} />
-                </label>
-                <div className="modal-form__grid">
-                  <label className="modal-form__field">
-                    Retirada
-                    <input
-                      type="date"
-                      required
-                      value={reserveStart}
-                      onChange={(e) => setReserveStart(e.target.value)}
-                    />
-                  </label>
-                  <label className="modal-form__field">
-                    Devolução
-                    <input
-                      type="date"
-                      required
-                      value={reserveEnd}
-                      onChange={(e) => setReserveEnd(e.target.value)}
-                    />
-                  </label>
-                </div>
-                <button type="submit">
-                  <i className="fa-solid fa-car-side" aria-hidden="true"></i>
-                  Confirmar reserva
-                </button>
-              </form>
+        <Modal
+          kicker="Reservar veículo"
+          title={reserveCar.nome}
+          media={<CarPhoto car={reserveCar} alt="" sizes="(min-width: 40rem) 34rem, 100vw" />}
+          onClose={() => setReserveCar(null)}
+        >
+          <form className="form" onSubmit={handleReserveSubmit}>
+            {reserveError && <Alert>{reserveError}</Alert>}
+
+            <div className="form-grid form-grid--2">
+              <Field label="Nome completo" className="form-grid__full">
+                <input type="text" required placeholder="Digite seu nome" defaultValue={user.nome} />
+              </Field>
+              <Field label="Retirada">
+                <input
+                  type="date"
+                  required
+                  value={reserveStart}
+                  onChange={(e) => setReserveStart(e.target.value)}
+                />
+              </Field>
+              <Field label="Devolução">
+                <input
+                  type="date"
+                  required
+                  value={reserveEnd}
+                  onChange={(e) => setReserveEnd(e.target.value)}
+                />
+              </Field>
             </div>
-          </div>
-        </section>
+
+            <button type="submit" className="btn btn--primary btn--block" disabled={reserving}>
+              <Icon name="car" />
+              Confirmar reserva
+            </button>
+          </form>
+        </Modal>
       )}
 
       {popup && (
-        <div className="rent-popup active">
-          <div className="rent-popup__card">
-            <div className="rent-popup__icon">🚗</div>
-            <h3>{popup.title}</h3>
-            <p>{popup.text}</p>
-            <button onClick={() => setPopup(null)}>OK</button>
-          </div>
-        </div>
+        <Modal title={popup.title} onClose={() => setPopup(null)}>
+          <Alert type={popup.type === 'success' ? 'success' : 'error'}>{popup.text}</Alert>
+          <button type="button" className="btn btn--line btn--block" onClick={() => setPopup(null)}>
+            OK
+          </button>
+        </Modal>
       )}
     </ClientLayout>
   );

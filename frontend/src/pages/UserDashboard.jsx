@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import ClientLayout from '../components/ClientLayout';
+import Welcome from '../components/Welcome';
+import Icon from '../components/ui/Icon';
+import Photo from '../components/ui/Photo';
 import { useAuth } from '../context/AuthContext';
 import { rentalsApi } from '../api/rentalsApi';
 import { carsApi } from '../api/carsApi';
@@ -9,7 +12,6 @@ const currencyFormatter = new Intl.NumberFormat('pt-BR', { style: 'currency', cu
 
 export default function UserDashboard() {
   const { user } = useAuth();
-  const navigate = useNavigate();
   const [locacoesAtivas, setLocacoesAtivas] = useState(0);
   const [carrosDisponiveis, setCarrosDisponiveis] = useState(0);
   const [totalGasto, setTotalGasto] = useState(0);
@@ -35,89 +37,50 @@ export default function UserDashboard() {
   }, [user.id]);
 
   return (
-    <ClientLayout active="inicio">
-      <div className="header-saudacao">
-        <h2 className="title-header">Olá, {user.nome}</h2>
-        <p className="subtitle-header">Bem vindo ao sistema de locação de veículos</p>
-      </div>
+    <ClientLayout>
+      <Welcome
+        title={`Olá, ${user.nome}`}
+        subtitle="Bem vindo ao sistema de locação de veículos"
+        photo={{ name: 'vehicles/luxury/coupe-aston-martin', widths: [640, 1280], ratio: 1.778 }}
+        metrics={[
+          { icon: 'calendar', label: 'Locações Ativas', value: locacoesAtivas },
+          { icon: 'car', label: 'Carros Disponíveis', value: carrosDisponiveis },
+          { icon: 'wallet', label: 'Total Gasto', value: currencyFormatter.format(totalGasto) },
+        ]}
+      />
 
-      <div className="cards-metricas-grid">
-        <div className="card-metrica">
-          <span className="icon-metrica icon-laranja">
-            <img src="/assets/calendar.png" alt="calendario" width="30" height="30" />
+      <div className="shortcuts">
+        <Link to="/tela_carros" className="shortcut shortcut--photo on-dark">
+          <Photo
+            name="vehicles/suv/suv-audi-q8-city"
+            widths={[800, 1600]}
+            ratio={1.616}
+            sizes="(min-width: 64rem) 52rem, 100vw"
+          />
+          <span className="shortcut__text">
+            <strong>Ver Carros</strong>
+            <span>confira nossos veículos Disponíveis</span>
           </span>
-          <div className="info-metrica">
-            <p className="metrica-titulo">Locações Ativas</p>
-            <p className="metrica-valor">{locacoesAtivas}</p>
-          </div>
-        </div>
+          <Icon name="arrow-right" size={28} />
+        </Link>
 
-        <div className="card-metrica">
-          <span className="icon-metrica2 icon-azul">
-            <img src="/assets/car2.png" alt="carros" width="35" height="35" />
+        <Link to="/tela_calculadora" className="shortcut">
+          <Icon name="calculator" size={28} />
+          <span className="shortcut__text">
+            <strong>Calculadora</strong>
+            <span>estime o valor da sua locação</span>
           </span>
-          <div className="info-metrica">
-            <p className="metrica-titulo">Carros Disponíveis</p>
-            <p className="metrica-valor">{carrosDisponiveis}</p>
-          </div>
-        </div>
+          <Icon name="arrow-right" />
+        </Link>
 
-        <div className="card-metrica">
-          <span className="icon-metrica3 icon-verde">
-            <img src="/assets/dollar.png" alt="total gasto" width="30" height="30" />
+        <Link to="/tela_duvidas" className="shortcut">
+          <Icon name="help" size={28} />
+          <span className="shortcut__text">
+            <strong>Dúvidas?</strong>
+            <span>consulte nossas perguntas frequentes</span>
           </span>
-          <div className="info-metrica">
-            <p className="metrica-titulo">Total Gasto</p>
-            <p className="metrica-valor">{currencyFormatter.format(totalGasto)}</p>
-          </div>
-        </div>
-      </div>
-
-      <div className="cards-acao-grid">
-        <button
-          type="button"
-          className="card-metrica"
-          onClick={() => navigate('/tela_carros')}
-          style={{ cursor: 'pointer', textAlign: 'left' }}
-        >
-          <span className="icon-metrica4 icon-azul-escuro">
-            <img src="/assets/car3.png" alt="ver carros" width="35" height="35" />
-          </span>
-          <div className="info-metrica2">
-            <p className="metrica-titulo2">Ver Carros</p>
-            <p className="metrica-valor2">confira nossos veículos Disponíveis</p>
-          </div>
-        </button>
-
-        <button
-          type="button"
-          className="card-metrica"
-          onClick={() => navigate('/tela_calculadora')}
-          style={{ cursor: 'pointer', textAlign: 'left' }}
-        >
-          <span className="icon-metrica5 icon-roxa">
-            <img src="/assets/calculator2.png" alt="calculadora" width="30" height="30" />
-          </span>
-          <div className="info-metrica">
-            <p className="metrica-titulo">Calculadora</p>
-            <p className="metrica-valor">estime o valor da sua locação</p>
-          </div>
-        </button>
-
-        <button
-          type="button"
-          className="card-metrica"
-          onClick={() => navigate('/tela_duvidas')}
-          style={{ cursor: 'pointer', textAlign: 'left' }}
-        >
-          <span className="icon-metrica6 icon-cinza">
-            <img src="/assets/question.png" alt="duvidas" width="35" height="35" />
-          </span>
-          <div className="info-metrica">
-            <p className="metrica-titulo">Dúvidas?</p>
-            <p className="metrica-valor">consulte nossas perguntas frequentes</p>
-          </div>
-        </button>
+          <Icon name="arrow-right" />
+        </Link>
       </div>
     </ClientLayout>
   );

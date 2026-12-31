@@ -1,9 +1,17 @@
+import { useState } from 'react';
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import AdminLayout from '../../components/AdminLayout';
+import PageHead from '../../components/PageHead';
+import Alert from '../../components/ui/Alert';
+import Icon from '../../components/ui/Icon';
 import { carsApi } from '../../api/carsApi';
 import { usersApi } from '../../api/usersApi';
-import '../../styles/tela_relatorio.css';
+
+// Cores do Design System em RGB, formato exigido pelo jsPDF
+const GREEN = [11, 42, 32];
+const LILAC = [205, 192, 247];
+const MIST = [244, 246, 245];
 
 const STATUS_LABEL = {
   DISPONIVEL: 'Disponível',
@@ -24,8 +32,10 @@ async function gerarRelatorioFrota() {
   const cars = await carsApi.list();
   const doc = new jsPDF();
 
-  doc.setFillColor(37, 99, 235);
+  doc.setFillColor(...GREEN);
   doc.rect(0, 0, 210, 30, 'F');
+  doc.setFillColor(...LILAC);
+  doc.rect(0, 30, 210, 1.5, 'F');
   doc.setTextColor(255);
   doc.setFontSize(18);
   doc.text('DriveOn - Relatório de Frota', 14, 20);
@@ -41,24 +51,27 @@ async function gerarRelatorioFrota() {
       STATUS_LABEL[c.status] || c.status,
     ]),
     theme: 'grid',
-    headStyles: { fillColor: [37, 99, 235] },
+    headStyles: { fillColor: GREEN },
+    alternateRowStyles: { fillColor: MIST },
   });
 
   doc.save('relatorio_frota_driveon.pdf');
 }
 
+// Devolve uma mensagem quando não há o que exportar.
 async function gerarRelatorioClientes() {
   const clientes = await usersApi.listClients();
 
   if (!clientes.length) {
-    alert('Não há clientes cadastrados no sistema para gerar o relatório.');
-    return;
+    return 'Não há clientes cadastrados no sistema para gerar o relatório.';
   }
 
   const doc = new jsPDF();
 
-  doc.setFillColor(234, 88, 12);
+  doc.setFillColor(...GREEN);
   doc.rect(0, 0, 210, 30, 'F');
+  doc.setFillColor(...LILAC);
+  doc.rect(0, 30, 210, 1.5, 'F');
   doc.setTextColor(255);
   doc.setFontSize(18);
   doc.text('DriveOn - Histórico de Clientes', 14, 20);
@@ -76,57 +89,73 @@ async function gerarRelatorioClientes() {
     head: [['Nome', 'E-mail', 'Telefone', 'Status']],
     body: clientes.map((c) => [c.nome || 'N/A', c.email || 'N/A', formatarTelefone(c.telefone), 'Ativo']),
     theme: 'grid',
-    headStyles: { fillColor: [234, 88, 12], textColor: 255, fontStyle: 'bold' },
-    alternateRowStyles: { fillColor: [255, 247, 237] },
+    headStyles: { fillColor: GREEN, textColor: 255, fontStyle: 'bold' },
+    alternateRowStyles: { fillColor: MIST },
     margin: { top: 60 },
   });
 
   doc.save(`relatorio_clientes_${Date.now()}.pdf`);
+  return '';
 }
 
 export default function AdminReports() {
+  const [aviso, setAviso] = useState('');
+  const [gerando, setGerando] = useState('');
+
   async function handleGerar(tipo) {
+    setAviso('');
+    setGerando(tipo);
     try {
       if (tipo === 'frota') {
         await gerarRelatorioFrota();
       } else {
-        await gerarRelatorioClientes();
+        setAviso(await gerarRelatorioClientes());
       }
     } catch (error) {
       console.error('Erro ao gerar relatório:', error);
-      alert('Erro ao gerar relatório. Tente novamente.');
+      setAviso('Erro ao gerar relatório. Tente novamente.');
+    } finally {
+      setGerando('');
     }
   }
 
   return (
-    <AdminLayout active="relatorios">
-      <header className="header-saudacao">
-        <h1 className="title-header">Central de Relatórios</h1>
-        <p className="subtitle-header">Selecione o tipo de dado que deseja exportar para análise</p>
-      </header>
+    <AdminLayout>
+      <PageHead
+        title="Central de Relatórios"
+        subtitle="Selecione o tipo de dado que deseja exportar para análise"
+      />
 
-      <div className="report-grid">
-        <div className="report-card">
-          <div className="report-icon icon-blue">
-            <img src="/assets/icone_cars.png" alt="Frota" />
-          </div>
-          <h3>Relatório de Frota</h3>
+      {aviso && <Alert>{aviso}</Alert>}
+
+      <div className="reports">
+        <section className="report">
+          <Icon name="car" size={32} />
+          <h2>Relatório de Frota</h2>
           <p>Status atual dos veículos, quilometragem e necessidade de manutenção.</p>
-          <button className="btn-generate blue" onClick={() => handleGerar('frota')}>
+          <button
+            type="button"
+            className="btn btn--line"
+            disabled={gerando === 'frota'}
+            onClick={() => handleGerar('frota')}
+          >
             Gerar PDF
           </button>
-        </div>
+        </section>
 
-        <div className="report-card">
-          <div className="report-icon icon-orange">
-            <img src="/assets/icone_profile.png" alt="Clientes" />
-          </div>
-          <h3>Histórico de Clientes</h3>
+        <section className="report">
+          <Icon name="users" size={32} />
+          <h2>Histórico de Clientes</h2>
           <p>Listagem completa de usuários ativos, reservas concluídas e inadimplência.</p>
-          <button className="btn-generate orange" onClick={() => handleGerar('clientes')}>
+          <button
+            type="button"
+            className="btn btn--line"
+            disabled={gerando === 'clientes'}
+            onClick={() => handleGerar('clientes')}
+          >
             Gerar PDF
           </button>
-        </div>
+        </section>
       </div>
     </AdminLayout>
   );

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import AdminLayout from '../../components/AdminLayout';
+import Welcome from '../../components/Welcome';
 import { usersApi } from '../../api/usersApi';
 import { carsApi } from '../../api/carsApi';
 
@@ -24,43 +25,21 @@ export default function AdminDashboard() {
   }
 
   return (
-    <AdminLayout active="dashboard">
-      <div className="header-saudacao">
-        <h1 className="title-header">Bem-vindo ao Painel Administrativo</h1>
-        <p className="subtitle-header">Gerencie sua frota de veículos e usuários com eficiência</p>
-      </div>
-
-      <div className="cards-metricas-grid">
-        <div className="card-metrica">
-          <div className="icon-metrica icon-azul-escuro">
-            <img src="/assets/icone_cars.png" alt="Carros" style={{ width: 30, height: 30 }} />
-          </div>
-          <div className="info-metrica">
-            <div className="metrica-titulo">Total de Carros</div>
-            <div className="metrica-valor">{totalVeiculos}</div>
-          </div>
-        </div>
-
-        <div className="card-metrica">
-          <div className="icon-metrica3 icon-laranja">
-            <img src="/assets/icone_profile.png" alt="Usuários" style={{ width: 30, height: 30 }} />
-          </div>
-          <div className="info-metrica">
-            <div className="metrica-titulo">Total de Usuários</div>
-            <div className="metrica-valor">{totalClientes}</div>
-          </div>
-        </div>
-
-        <div className="card-metrica">
-          <div className="icon-metrica5 icon-azul">
-            <img src="/assets/calendar.png" alt="Relatórios" style={{ width: 30, height: 30 }} />
-          </div>
-          <div className="info-metrica">
-            <div className="metrica-titulo">Relatórios Gerados</div>
-            <div className="metrica-valor">8</div>
-          </div>
-        </div>
-      </div>
+    <AdminLayout>
+      <Welcome
+        title="Bem-vindo ao Painel Administrativo"
+        subtitle="Gerencie sua frota de veículos e usuários com eficiência"
+        photo={{
+          name: 'vehicles/electric/electric-hyundai-ioniq6-city',
+          widths: [1000, 2000],
+          ratio: 2.21,
+        }}
+        metrics={[
+          { icon: 'car', label: 'Total de Carros', value: totalVeiculos },
+          { icon: 'users', label: 'Total de Usuários', value: totalClientes },
+          { icon: 'file', label: 'Relatórios Gerados', value: 8 },
+        ]}
+      />
     </AdminLayout>
   );
 }

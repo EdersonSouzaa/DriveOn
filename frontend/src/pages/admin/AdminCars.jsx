@@ -1,21 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
 import AdminLayout from '../../components/AdminLayout';
+import PageHead from '../../components/PageHead';
+import Alert from '../../components/ui/Alert';
+import CarPhoto from '../../components/ui/CarPhoto';
+import Field from '../../components/ui/Field';
+import Icon from '../../components/ui/Icon';
+import Modal from '../../components/ui/Modal';
+import Status from '../../components/ui/Status';
 import { carsApi } from '../../api/carsApi';
-import '../../styles/tela_gerenciar_carros.css';
-
-const STATUS_CLASS = {
-  DISPONIVEL: 'status-available',
-  ALUGADO: 'status-rented',
-  MANUTENCAO: 'status-maintenance',
-  INATIVO: 'status-inactive',
-};
-
-const STATUS_LABEL = {
-  DISPONIVEL: 'Disponível',
-  ALUGADO: 'Alugado',
-  MANUTENCAO: 'Manutenção',
-  INATIVO: 'Inativo',
-};
+import { DEFAULT_CAR_PHOTO } from '../../lib/carPhoto';
 
 const emptyNewCar = {
   nome: '',
@@ -27,7 +20,7 @@ const emptyNewCar = {
   precoDiaria: '',
   destaque: 'Popular',
   descricao: '',
-  imagem: '/assets/cars/car_card1.jpg',
+  imagem: DEFAULT_CAR_PHOTO,
 };
 
 export default function AdminCars() {
@@ -39,6 +32,9 @@ export default function AdminCars() {
   const [toastVisible, setToastVisible] = useState(false);
   const [newCarOpen, setNewCarOpen] = useState(false);
   const [newCar, setNewCar] = useState(emptyNewCar);
+  const [modalError, setModalError] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
 
   useEffect(() => {
     loadCars();
@@ -48,8 +44,12 @@ export default function AdminCars() {
     try {
       const data = await carsApi.list();
       setCars(data);
+      setLoadError('');
     } catch (error) {
       console.error('Erro ao carregar carros:', error);
+      setLoadError(error.message);
+    } finally {
+      setLoading(false);
     }
   }
 
@@ -76,6 +76,20 @@ export default function AdminCars() {
     setFilterOpen(false);
   }
 
+  function updateNewCar(field, value) {
+    setNewCar((prev) => ({ ...prev, [field]: value }));
+  }
+
+  function openNewCar() {
+    setModalError('');
+    setNewCarOpen(true);
+  }
+
+  function openDelete(car) {
+    setModalError('');
+    setCarToDelete(car);
+  }
+
   async function confirmDelete() {
     try {
       await carsApi.remove(carToDelete.id);
@@ -85,7 +99,7 @@ export default function AdminCars() {
       loadCars();
     } catch (error) {
       console.error('Erro ao excluir carro:', error);
-      alert('Erro ao excluir carro');
+      setModalError('Erro ao excluir carro');
     }
   }
 
@@ -99,279 +113,244 @@ export default function AdminCars() {
       loadCars();
     } catch (error) {
       console.error('Erro ao cadastrar carro:', error);
-      alert(error.message || 'Erro ao cadastrar carro');
+      setModalError(error.message || 'Erro ao cadastrar carro');
     }
   }
 
   return (
-    <AdminLayout active="carros">
-      <div className={`toast-success${toastVisible ? ' show' : ''}`}>🚗 Carro excluído com sucesso</div>
+    <AdminLayout>
+      <PageHead title="Gerenciar Carros" subtitle="Visualize, edite e gerencie os veículos da frota">
+        <button className="btn btn--primary" type="button" onClick={openNewCar}>
+          <Icon name="plus" />
+          Novo Carro
+        </button>
+      </PageHead>
 
-      <div
-        className={`filter-overlay${filterOpen ? ' open' : ''}`}
-        onClick={() => setFilterOpen(false)}
-      />
-
-      <aside className={`filter-sidebar${filterOpen ? ' open' : ''}`}>
-        <header className="filter-header">
-          <h2>Filtrar carros</h2>
-          <button className="filter-close" onClick={() => setFilterOpen(false)}>
-            ✕
-          </button>
-        </header>
-
-        <div className="filter-content">
-          <div className="filter-group">
-            <label htmlFor="filterModel">Modelo</label>
-            <input
-              id="filterModel"
-              type="text"
-              placeholder="Ex: Jeep Compass"
-              value={filters.model}
-              onChange={(e) => setFilters((prev) => ({ ...prev, model: e.target.value }))}
-            />
-          </div>
-
-          <div className="filter-group">
-            <label htmlFor="filterPlate">Placa</label>
-            <input
-              id="filterPlate"
-              type="text"
-              placeholder="ABC-1234"
-              value={filters.plate}
-              onChange={(e) => setFilters((prev) => ({ ...prev, plate: e.target.value }))}
-            />
-          </div>
-
-          <div className="filter-group">
-            <label htmlFor="filterCategory">Categoria</label>
-            <select
-              id="filterCategory"
-              value={filters.category}
-              onChange={(e) => setFilters((prev) => ({ ...prev, category: e.target.value }))}
-            >
-              <option value="">Todas</option>
-              <option value="SUV">SUV</option>
-              <option value="Urbano">Urbano</option>
-              <option value="Luxo">Luxo</option>
-            </select>
-          </div>
+      <div className="toolbar">
+        <div className="control-wrap">
+          <Icon name="search" />
+          <input
+            type="search"
+            className="control"
+            aria-label="Buscar carro (modelo, placa ou categoria)"
+            placeholder="Buscar carro (modelo, placa ou categoria)"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
         </div>
-
-        <footer className="filter-actions">
-          <button className="btn-clear" onClick={clearFilters}>
-            Limpar
-          </button>
-          <button className="botao_new_client" onClick={() => setFilterOpen(false)}>
-            <img src="/assets/icone_filtro.png" className="icone_filtro" alt="" />
-            Filtrar
-          </button>
-        </footer>
-      </aside>
-
-      <header className="text_title">
-        <h1>Gerenciar Carros</h1>
-        <p>Visualize, edite e gerencie os veículos da frota</p>
-      </header>
-
-      <div className="action_input_search">
-        <input
-          type="text"
-          placeholder="Buscar carro (modelo, placa ou categoria)"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
-        <button className="botao_new_client" type="button" onClick={() => setFilterOpen(true)}>
-          <img src="/assets/icone_filtro.png" alt="filtro" className="icone_filtro" />
+        <button className="btn btn--line" type="button" onClick={() => setFilterOpen(true)}>
+          <Icon name="filter" />
           Filtrar
         </button>
-        <button className="botao_new_client2" type="button" onClick={() => setNewCarOpen(true)}>
-          + Novo Carro
-        </button>
       </div>
 
-      <div className="cars-list">
+      {loadError && <Alert>{loadError}</Alert>}
+
+      <ul className="fleet" aria-busy={loading}>
+        {loading && [1, 2, 3].map((n) => <li className="skeleton fleet__skeleton" key={n} />)}
+
         {filteredCars.map((car) => (
-          <div className="car-row" key={car.id}>
-            <div className="car-card">
-              <img src={car.imagem} alt={car.nome} />
-              <div className="car-info">
-                <h4>{car.nome}</h4>
-                <p className="car-plate">{car.placa}</p>
-              </div>
-              <div className="car-price">
-                R$ {Number(car.precoDiaria).toFixed(0)}
-                <span>/dia</span>
-              </div>
-              <span className={`car-status ${STATUS_CLASS[car.status] || ''}`}>
-                {STATUS_LABEL[car.status] || car.status}
-              </span>
-              <div className="car-actions">
-                <button className="btn-delete" onClick={() => setCarToDelete(car)}>
-                  <img src="/assets/delete.png" alt="Excluir" />
-                </button>
-              </div>
-            </div>
-          </div>
+          <li className="fleet__row" key={car.id}>
+            <CarPhoto car={car} sizes="(min-width: 48rem) 13rem, 40vw" />
+            <h2>{car.nome}</h2>
+            <p className="plate">{car.placa}</p>
+            <p className="fleet__price">
+              <strong>R$ {Number(car.precoDiaria).toFixed(0)}</strong>/dia
+            </p>
+            <Status value={car.status} />
+            <button
+              type="button"
+              className="icon-btn icon-btn--danger"
+              aria-label="Excluir"
+              data-tip="Excluir"
+              onClick={() => openDelete(car)}
+            >
+              <Icon name="trash" />
+            </button>
+          </li>
         ))}
-      </div>
+      </ul>
 
-      {!filteredCars.length && (
-        <div className="empty-state" style={{ display: 'flex' }}>
+      {!loading && !loadError && !filteredCars.length && (
+        <div className="empty">
           <h2>Não há carros adicionados no momento</h2>
           <p>Comece adicionando um novo veículo à sua frota.</p>
-          <button className="btn-empty-action" onClick={() => setNewCarOpen(true)}>
-            ➕ Novo Carro
+          <button type="button" className="btn btn--primary" onClick={openNewCar}>
+            <Icon name="plus" />
+            Novo Carro
           </button>
         </div>
+      )}
+
+      {toastVisible && (
+        <div className="toast" role="status">
+          <Icon name="car" /> Carro excluído com sucesso
+        </div>
+      )}
+
+      {filterOpen && (
+        <Modal title="Filtrar carros" variant="sheet" onClose={() => setFilterOpen(false)}>
+          <div className="form-grid filter-fields">
+            <Field label="Modelo">
+              <input
+                type="text"
+                placeholder="Ex: Jeep Compass"
+                value={filters.model}
+                onChange={(e) => setFilters((prev) => ({ ...prev, model: e.target.value }))}
+              />
+            </Field>
+            <Field label="Placa">
+              <input
+                type="text"
+                placeholder="ABC-1234"
+                value={filters.plate}
+                onChange={(e) => setFilters((prev) => ({ ...prev, plate: e.target.value }))}
+              />
+            </Field>
+            <Field label="Categoria">
+              <select
+                value={filters.category}
+                onChange={(e) => setFilters((prev) => ({ ...prev, category: e.target.value }))}
+              >
+                <option value="">Todas</option>
+                <option value="SUV">SUV</option>
+                <option value="Urbano">Urbano</option>
+                <option value="Luxo">Luxo</option>
+              </select>
+            </Field>
+          </div>
+
+          <div className="form-actions">
+            <button type="button" className="btn btn--line" onClick={clearFilters}>
+              Limpar
+            </button>
+            <button type="button" className="btn btn--primary" onClick={() => setFilterOpen(false)}>
+              <Icon name="filter" />
+              Filtrar
+            </button>
+          </div>
+        </Modal>
       )}
 
       {carToDelete && (
-        <div className="modal-overlay" style={{ display: 'flex' }}>
-          <div className="modal-box modal-danger">
-            <div className="modal-car-image-wrapper">
-              <img src={carToDelete.imagem} alt={carToDelete.nome} />
-            </div>
-            <div className="modal-car-details">
-              <h2>{carToDelete.nome}</h2>
-              <span>{carToDelete.placa}</span>
-            </div>
-            <p className="modal-text">
-              Tem certeza que deseja excluir este carro?
-              <br />
-              <strong>Essa ação não poderá ser desfeita.</strong>
-            </p>
-            <div className="modal-actions">
-              <button className="btn-cancel" onClick={() => setCarToDelete(null)}>
-                Cancelar
-              </button>
-              <button className="btn-delete btn-danger-big" onClick={confirmDelete}>
-                Excluir definitivamente
-              </button>
-            </div>
+        <Modal
+          title={carToDelete.nome}
+          media={<CarPhoto car={carToDelete} sizes="(min-width: 40rem) 34rem, 100vw" />}
+          onClose={() => setCarToDelete(null)}
+        >
+          <div>
+            <p className="plate">{carToDelete.placa}</p>
           </div>
-        </div>
+          <p>
+            Tem certeza que deseja excluir este carro?
+            <br />
+            <strong>Essa ação não poderá ser desfeita.</strong>
+          </p>
+          {modalError && <Alert>{modalError}</Alert>}
+          <div className="form-actions">
+            <button type="button" className="btn btn--line" onClick={() => setCarToDelete(null)}>
+              Cancelar
+            </button>
+            <button type="button" className="btn btn--danger" onClick={confirmDelete}>
+              Excluir definitivamente
+            </button>
+          </div>
+        </Modal>
       )}
 
       {newCarOpen && (
-        <div className="modal-overlay" style={{ display: 'flex' }}>
-          <div className="modal-box modal-form">
-            <h2>Novo Carro</h2>
-            <form onSubmit={handleCreateCar}>
-              <div className="modal-form-grid">
-                <div className="filter-group">
-                  <label htmlFor="newCarNome">Modelo</label>
-                  <input
-                    id="newCarNome"
-                    type="text"
-                    required
-                    value={newCar.nome}
-                    onChange={(e) => setNewCar((prev) => ({ ...prev, nome: e.target.value }))}
-                  />
-                </div>
-                <div className="filter-group">
-                  <label htmlFor="newCarPlaca">Placa</label>
-                  <input
-                    id="newCarPlaca"
-                    type="text"
-                    required
-                    value={newCar.placa}
-                    onChange={(e) => setNewCar((prev) => ({ ...prev, placa: e.target.value.toUpperCase() }))}
-                  />
-                </div>
-                <div className="filter-group">
-                  <label htmlFor="newCarCategoria">Categoria</label>
-                  <input
-                    id="newCarCategoria"
-                    type="text"
-                    required
-                    placeholder="SUV, Urbano, Luxo..."
-                    value={newCar.categoria}
-                    onChange={(e) => setNewCar((prev) => ({ ...prev, categoria: e.target.value }))}
-                  />
-                </div>
-                <div className="filter-group">
-                  <label htmlFor="newCarPreco">Preço/dia (R$)</label>
-                  <input
-                    id="newCarPreco"
-                    type="number"
-                    min="1"
-                    step="0.01"
-                    required
-                    value={newCar.precoDiaria}
-                    onChange={(e) => setNewCar((prev) => ({ ...prev, precoDiaria: e.target.value }))}
-                  />
-                </div>
-                <div className="filter-group">
-                  <label htmlFor="newCarCombustivel">Combustível</label>
-                  <select
-                    id="newCarCombustivel"
-                    value={newCar.combustivel}
-                    onChange={(e) => setNewCar((prev) => ({ ...prev, combustivel: e.target.value }))}
-                  >
-                    <option value="Gasolina">Gasolina</option>
-                    <option value="Híbrido">Híbrido</option>
-                  </select>
-                </div>
-                <div className="filter-group">
-                  <label htmlFor="newCarCambio">Câmbio</label>
-                  <select
-                    id="newCarCambio"
-                    value={newCar.cambio}
-                    onChange={(e) => setNewCar((prev) => ({ ...prev, cambio: e.target.value }))}
-                  >
-                    <option value="Automático">Automático</option>
-                    <option value="CVT">CVT</option>
-                  </select>
-                </div>
-                <div className="filter-group">
-                  <label htmlFor="newCarLugares">Lugares</label>
-                  <input
-                    id="newCarLugares"
-                    type="number"
-                    min="1"
-                    max="9"
-                    value={newCar.lugares}
-                    onChange={(e) => setNewCar((prev) => ({ ...prev, lugares: e.target.value }))}
-                  />
-                </div>
-                <div className="filter-group">
-                  <label htmlFor="newCarDestaque">Destaque</label>
-                  <select
-                    id="newCarDestaque"
-                    value={newCar.destaque}
-                    onChange={(e) => setNewCar((prev) => ({ ...prev, destaque: e.target.value }))}
-                  >
-                    <option value="Popular">Popular</option>
-                    <option value="Offroad">Offroad</option>
-                    <option value="Luxo">Luxo</option>
-                    <option value="Exotico">Exótico</option>
-                    <option value="Premium">Premium</option>
-                  </select>
-                </div>
-              </div>
-
-              <div className="filter-group">
-                <label htmlFor="newCarDescricao">Descrição</label>
+        <Modal title="Novo Carro" variant="wide" onClose={() => setNewCarOpen(false)}>
+          <form className="form" onSubmit={handleCreateCar}>
+            <div className="form-grid form-grid--2">
+              <Field label="Modelo">
                 <input
-                  id="newCarDescricao"
+                  type="text"
+                  required
+                  value={newCar.nome}
+                  onChange={(e) => updateNewCar('nome', e.target.value)}
+                />
+              </Field>
+              <Field label="Placa">
+                <input
+                  type="text"
+                  required
+                  value={newCar.placa}
+                  onChange={(e) => updateNewCar('placa', e.target.value.toUpperCase())}
+                />
+              </Field>
+              <Field label="Categoria">
+                <input
+                  type="text"
+                  required
+                  placeholder="SUV, Urbano, Luxo..."
+                  value={newCar.categoria}
+                  onChange={(e) => updateNewCar('categoria', e.target.value)}
+                />
+              </Field>
+              <Field label="Preço/dia (R$)">
+                <input
+                  type="number"
+                  min="1"
+                  step="0.01"
+                  required
+                  value={newCar.precoDiaria}
+                  onChange={(e) => updateNewCar('precoDiaria', e.target.value)}
+                />
+              </Field>
+              <Field label="Combustível">
+                <select
+                  value={newCar.combustivel}
+                  onChange={(e) => updateNewCar('combustivel', e.target.value)}
+                >
+                  <option value="Gasolina">Gasolina</option>
+                  <option value="Híbrido">Híbrido</option>
+                </select>
+              </Field>
+              <Field label="Câmbio">
+                <select value={newCar.cambio} onChange={(e) => updateNewCar('cambio', e.target.value)}>
+                  <option value="Automático">Automático</option>
+                  <option value="CVT">CVT</option>
+                </select>
+              </Field>
+              <Field label="Lugares">
+                <input
+                  type="number"
+                  min="1"
+                  max="9"
+                  value={newCar.lugares}
+                  onChange={(e) => updateNewCar('lugares', e.target.value)}
+                />
+              </Field>
+              <Field label="Destaque">
+                <select value={newCar.destaque} onChange={(e) => updateNewCar('destaque', e.target.value)}>
+                  <option value="Popular">Popular</option>
+                  <option value="Offroad">Offroad</option>
+                  <option value="Luxo">Luxo</option>
+                  <option value="Exotico">Exótico</option>
+                  <option value="Premium">Premium</option>
+                </select>
+              </Field>
+              <Field label="Descrição" className="form-grid__full">
+                <input
                   type="text"
                   value={newCar.descricao}
-                  onChange={(e) => setNewCar((prev) => ({ ...prev, descricao: e.target.value }))}
+                  onChange={(e) => updateNewCar('descricao', e.target.value)}
                 />
-              </div>
+              </Field>
+            </div>
 
-              <div className="modal-actions">
-                <button type="button" className="btn-cancel" onClick={() => setNewCarOpen(false)}>
-                  Cancelar
-                </button>
-                <button type="submit" className="botao_new_client">
-                  Salvar carro
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
+            {modalError && <Alert>{modalError}</Alert>}
+
+            <div className="form-actions">
+              <button type="button" className="btn btn--line" onClick={() => setNewCarOpen(false)}>
+                Cancelar
+              </button>
+              <button type="submit" className="btn btn--primary">
+                Salvar carro
+              </button>
+            </div>
+          </form>
+        </Modal>
       )}
     </AdminLayout>
   );

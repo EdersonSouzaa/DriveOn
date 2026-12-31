@@ -13,7 +13,7 @@ const cars = [
     precoDiaria: 180,
     destaque: 'Popular',
     descricao: 'Compacto, moderno e perfeito para a cidade.',
-    imagem: '/assets/cars/car_card3.jpg',
+    imagem: '/assets/vehicles/compact/fleet-mini-cooper-1280.webp',
   },
   {
     nome: 'Jeep Compass',
@@ -25,7 +25,7 @@ const cars = [
     precoDiaria: 250,
     destaque: 'Offroad',
     descricao: 'Robusto, confortável e ideal para viagens.',
-    imagem: '/assets/cars/car_card1.jpg',
+    imagem: '/assets/vehicles/suv/fleet-jeep-compass-1280.webp',
   },
   {
     nome: 'BMW X6',
@@ -37,7 +37,7 @@ const cars = [
     precoDiaria: 420,
     destaque: 'Luxo',
     descricao: 'Alto desempenho e sofisticação premium.',
-    imagem: '/assets/cars/car_card4.jpg',
+    imagem: '/assets/vehicles/suv/fleet-bmw-x6-1280.webp',
   },
   {
     nome: 'Range Rover Evoque',
@@ -50,7 +50,7 @@ const cars = [
     destaque: 'Luxo',
     descricao:
       'SUV premium com design sofisticado, excelente conforto e desempenho urbano e off-road.',
-    imagem: '/assets/cars/car_card6.png',
+    imagem: '/assets/vehicles/suv/fleet-range-rover-evoque-1280.webp',
   },
   {
     nome: 'Maserati GranTurismo',
@@ -62,7 +62,7 @@ const cars = [
     precoDiaria: 650,
     destaque: 'Exotico',
     descricao: 'Esportivo italiano com design marcante, motor potente e luxo refinado.',
-    imagem: '/assets/cars/car_card5.png',
+    imagem: '/assets/vehicles/luxury/fleet-maserati-granturismo-1280.webp',
   },
   {
     nome: 'McLaren 720S',
@@ -75,7 +75,7 @@ const cars = [
     destaque: 'Premium',
     descricao:
       'Superesportivo britânico com performance extrema, aerodinâmica avançada e exclusividade total.',
-    imagem: '/assets/cars/car_card2.jpg',
+    imagem: '/assets/vehicles/luxury/fleet-mclaren-720s-1280.webp',
   },
 ];
 

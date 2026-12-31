@@ -56,7 +56,7 @@ O objetivo principal do **DriveOn** é:
 ### Pré-requisitos
 
 - Node.js 18+
-- PostgreSQL (local) ou uma instância na nuvem (ex: Render)
+- Um projeto no [Neon](https://neon.tech) (PostgreSQL na nuvem)
 
 ### Passos para Execução
 
@@ -68,16 +68,14 @@ O objetivo principal do **DriveOn** é:
    ```
 
 3. **Configure o banco de dados:**
-   - Crie um banco PostgreSQL local (ex: `driveon`) ou use um provedor na nuvem.
-   - Copie `backend/.env.example` para `backend/.env` e ajuste a `DATABASE_URL`:
-     ```
-     DATABASE_URL="postgresql://usuario:senha@localhost:5432/driveon"
-     PORT=3001
-     ```
+   - No console do Neon, clique em **Connect** e copie a string de conexão.
+   - Copie `backend/.env.example` para `backend/.env` e preencha:
+     - `DATABASE_URL`: conexão com pool (host com `-pooler`), usada pela API.
+     - `DIRECT_URL`: conexão direta (mesmo host, sem `-pooler`), usada pelas migrations.
 
 4. **Rode as migrations e o seed inicial (cria os carros de exemplo):**
    ```bash
-   npm run prisma:migrate
+   npm run prisma:deploy --prefix backend
    npm run seed
    ```
 
@@ -109,7 +107,7 @@ O objetivo principal do **DriveOn** é:
 * React 18
 * Vite
 * React Router
-* Bootstrap (grid/utilitários)
+* CSS próprio com design tokens (ver `DESIGN_SYSTEM.md`)
 
 ### Back-end
 
@@ -119,7 +117,7 @@ O objetivo principal do **DriveOn** é:
 
 ### Banco de Dados
 
-* PostgreSQL
+* PostgreSQL (Neon)
 
 ## 📂 Estrutura do Projeto
 
@@ -147,6 +145,10 @@ DriveOn/
 │       ├── styles/
 │       ├── App.jsx
 │       └── main.jsx
+├── ASSET_SOURCES.md
+├── BRAND_GUIDELINES.md
+├── DESIGN_SYSTEM.md
+├── VISUAL_DIRECTION.md
 └── README.md
 ```
 

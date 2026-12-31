@@ -1,17 +1,25 @@
 import { useEffect, useState } from 'react';
 import ClientLayout from '../components/ClientLayout';
+import PageHead from '../components/PageHead';
+import Alert from '../components/ui/Alert';
+import CarPhoto from '../components/ui/CarPhoto';
+import CarSpecs from '../components/ui/CarSpecs';
+import Modal from '../components/ui/Modal';
 import { useAuth } from '../context/AuthContext';
 import { rentalsApi } from '../api/rentalsApi';
-import '../styles/tela_historico.css';
 
+// As datas chegam como meia-noite UTC; sem o fuso fixo, o Brasil exibiria o dia anterior.
 function formatDate(dateString) {
-  return new Date(dateString).toLocaleDateString('pt-BR');
+  return new Date(dateString).toLocaleDateString('pt-BR', { timeZone: 'UTC' });
 }
 
 export default function History() {
   const { user } = useAuth();
   const [rentals, setRentals] = useState([]);
   const [rentalToCancel, setRentalToCancel] = useState(null);
+  const [cancelError, setCancelError] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
 
   useEffect(() => {
     loadRentals();
@@ -21,9 +29,18 @@ export default function History() {
     try {
       const data = await rentalsApi.listMine(user.id);
       setRentals(data.filter((rental) => rental.status === 'ATIVA'));
+      setLoadError('');
     } catch (error) {
       console.error('Erro ao buscar histórico:', error);
+      setLoadError(error.message);
+    } finally {
+      setLoading(false);
     }
+  }
+
+  function openCancel(rental) {
+    setCancelError('');
+    setRentalToCancel(rental);
   }
 
   async function confirmCancel() {
@@ -33,80 +50,72 @@ export default function History() {
       loadRentals();
     } catch (error) {
       console.error('Erro ao cancelar locação:', error);
+      setCancelError(error.message);
     }
   }
 
   return (
-    <ClientLayout active="historico">
-      <header className="page-header">
-        <div className="page-header__texts">
-          <h1>Histórico de carros alugados</h1>
-          <p className="subtitle">Gerencie o seu histórico de veiculos alugados de forma fácil e rápida.</p>
-        </div>
-      </header>
+    <ClientLayout>
+      <PageHead
+        title="Histórico de carros alugados"
+        subtitle="Gerencie o seu histórico de veiculos alugados de forma fácil e rápida."
+      />
 
-      <section className="container-cards">
+      {loadError && <Alert>{loadError}</Alert>}
+
+      <section className="rentals" aria-busy={loading}>
+        {loading && <div className="skeleton rentals__skeleton" />}
+
         {rentals.map((rental) => (
-          <article className="car-card" key={rental.id}>
-            <div className="car-card__image">
-              <img src={rental.car.imagem} alt={rental.car.nome} />
+          <article className="rental" key={rental.id}>
+            <CarPhoto car={rental.car} sizes="(min-width: 60rem) 26rem, 100vw" />
+
+            <div className="rental__body">
+              <h2>{rental.car.nome}</h2>
+              <CarSpecs car={rental.car} />
+
+              <dl className="trip">
+                <div>
+                  <dt>Retirada:</dt>
+                  <dd>{formatDate(rental.retirada)}</dd>
+                </div>
+                <div>
+                  <dt>Devolução:</dt>
+                  <dd>{formatDate(rental.devolucao)}</dd>
+                </div>
+              </dl>
             </div>
 
-            <div className="car-card__content">
-              <h3 className="car-card__title">{rental.car.nome}</h3>
-
-              <p className="car-card__dates">
-                <strong>Retirada:</strong> {formatDate(rental.retirada)} <br />
-                <strong>Devolução:</strong> {formatDate(rental.devolucao)}
-              </p>
-
-              <ul className="car-card__info">
-                <li>
-                  <i className="fa-solid fa-user"></i> {rental.car.lugares}
-                </li>
-                <li>
-                  <i className="fa-solid fa-gas-pump"></i> {rental.car.combustivel}
-                </li>
-                <li>
-                  <i className="fa-solid fa-car"></i> {rental.car.categoria}
-                </li>
-              </ul>
-
-              <div className="car-card__footer">
-                <button className="btn-primary1" type="button" onClick={() => setRentalToCancel(rental)}>
-                  Cancelar
-                </button>
-              </div>
-            </div>
+            <button className="btn btn--line" type="button" onClick={() => openCancel(rental)}>
+              Cancelar
+            </button>
           </article>
         ))}
       </section>
 
-      {!rentals.length && (
-        <div className="empty-state-history">
-          <h3>Seu histórico está vazio</h3>
+      {!loading && !loadError && !rentals.length && (
+        <div className="empty">
+          <h2>Seu histórico está vazio</h2>
           <p>Realize algumas locações para que seus carros apareçam aqui.</p>
         </div>
       )}
 
-      <div className={`modal-cancel${rentalToCancel ? ' active' : ''}`}>
-        <div className="modal-cancel__content">
-          <h2>Cancelar reserva</h2>
+      {rentalToCancel && (
+        <Modal title="Cancelar reserva" onClose={() => setRentalToCancel(null)}>
+          {cancelError && <Alert>{cancelError}</Alert>}
           <p>
-            Tem certeza que deseja cancelar a reserva do carro{' '}
-            <strong>{rentalToCancel?.car.nome}</strong>?
+            Tem certeza que deseja cancelar a reserva do carro <strong>{rentalToCancel.car.nome}</strong>?
           </p>
-
-          <div className="modal-cancel__actions">
-            <button className="btn-secondary" onClick={() => setRentalToCancel(null)}>
+          <div className="form-actions">
+            <button type="button" className="btn btn--line" onClick={() => setRentalToCancel(null)}>
               Não
             </button>
-            <button className="btn-danger" onClick={confirmCancel}>
+            <button type="button" className="btn btn--danger" onClick={confirmCancel}>
               Sim, cancelar
             </button>
           </div>
-        </div>
-      </div>
+        </Modal>
+      )}
     </ClientLayout>
   );
 }

@@ -1,11 +1,14 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import AuthLayout from '../components/AuthLayout';
+import Alert from '../components/ui/Alert';
+import Field from '../components/ui/Field';
 import { authApi } from '../api/authApi';
 import { useAuth } from '../context/AuthContext';
-import '../styles/login.css';
 
 export default function Login() {
   const navigate = useNavigate();
+  const { state } = useLocation();
   const { login } = useAuth();
   const [email, setEmail] = useState('');
   const [senha, setSenha] = useState('');
@@ -20,7 +23,7 @@ export default function Login() {
     try {
       const usuario = await authApi.login(email.trim(), senha.trim());
       login(usuario);
-      navigate(usuario.tipoUsuario === 'ADMINISTRADOR' ? '/tela_admin' : '/tela_usuario');
+      navigate(usuario.tipoUsuario === 'ADMINISTRADOR' ? '/tela_admin' : state?.from || '/tela_usuario');
     } catch (err) {
       setError(err.message || 'Erro ao fazer login. Verifique sua conexão.');
     } finally {
@@ -29,53 +32,47 @@ export default function Login() {
   }
 
   return (
-    <>
-      <Link to="/home" className="voltar">
-        ◂ Voltar para o início
-      </Link>
+    <AuthLayout photo={{ name: 'vehicles/electric/electric-bmw-i8-studio', widths: [800, 1400], ratio: 0.866 }}>
+      <h1>Bem-vindo de volta</h1>
+      <p className="auth__lead">Entre com suas credenciais para continuar</p>
 
-      <div className="container">
-        <div className="card">
-          <h2>Bem-vindo de volta</h2>
-          <p className="sub">Entre com suas credenciais para continuar</p>
+      <form className="form" onSubmit={handleSubmit}>
+        {state?.from && <Alert type="info">Entre para ver os carros da sua busca.</Alert>}
+        {error && <Alert>{error}</Alert>}
 
-          <form onSubmit={handleSubmit}>
-            {error && (
-              <p style={{ color: '#d81c2c', fontWeight: 600, marginBottom: '0.75rem' }}>{error}</p>
-            )}
+        <Field label="E-mail">
+          <input
+            type="email"
+            placeholder="Digite seu e-mail"
+            autoComplete="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+          />
+        </Field>
 
-            <div className="field">
-              <label>E-mail</label>
-              <input
-                type="email"
-                placeholder="Digite seu e-mail"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-              />
-            </div>
+        <Field label="Senha">
+          <input
+            type="password"
+            placeholder="Digite sua senha"
+            autoComplete="current-password"
+            value={senha}
+            onChange={(e) => setSenha(e.target.value)}
+            required
+          />
+        </Field>
 
-            <div className="field">
-              <label>Senha</label>
-              <input
-                type="password"
-                placeholder="Digite sua senha"
-                value={senha}
-                onChange={(e) => setSenha(e.target.value)}
-                required
-              />
-            </div>
+        <button type="submit" className="btn btn--primary btn--block" disabled={submitting}>
+          {submitting ? 'Entrando...' : 'Entrar'}
+        </button>
+      </form>
 
-            <button type="submit" className="btn" disabled={submitting}>
-              {submitting ? 'Entrando...' : 'Entrar'}
-            </button>
-          </form>
-
-          <p className="login-text">
-            Ainda não tem conta? <Link to="/signup">Criar conta</Link>
-          </p>
-        </div>
-      </div>
-    </>
+      <p className="auth__foot">
+        Ainda não tem conta?{' '}
+        <Link to="/signup" className="link">
+          Criar conta
+        </Link>
+      </p>
+    </AuthLayout>
   );
 }

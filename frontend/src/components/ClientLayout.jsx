@@ -1,29 +1,23 @@
-import { useState } from 'react';
-import ClientSidebar from './ClientSidebar';
-import '../styles/tela_cliente.css';
+import AppShell from './AppShell';
 
-export default function ClientLayout({ active, children }) {
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+const LINKS = [
+  { label: 'Início', icon: 'home', path: '/tela_usuario' },
+  { label: 'Carros', icon: 'car', path: '/tela_carros' },
+  { label: 'Histórico', icon: 'history', path: '/tela_historico' },
+  { label: 'Calculadora', icon: 'calculator', path: '/tela_calculadora' },
+  { label: 'Perfil', icon: 'user', path: '/tela_perfil_cliente' },
+  { label: 'Dúvidas', icon: 'help', path: '/tela_duvidas' },
+];
 
+export default function ClientLayout({ children }) {
   return (
-    <>
-      <header className="mobile-header">
-        <div className="mobile-logo">
-          <img src="/assets/icon_page.png" alt="DriveOn" />
-          <span>DriveOn</span>
-        </div>
-
-        <button className="hamburger" type="button" onClick={() => setSidebarOpen((open) => !open)}>
-          <span></span>
-          <span></span>
-          <span></span>
-        </button>
-      </header>
-
-      <div className="dashboard-layout">
-        <ClientSidebar active={active} open={sidebarOpen} onNavigate={() => setSidebarOpen(false)} />
-        <div className="main-content">{children}</div>
-      </div>
-    </>
+    <AppShell
+      variant="client"
+      homePath="/tela_usuario"
+      links={LINKS}
+      logoutLabel="Deslogar"
+    >
+      {children}
+    </AppShell>
   );
 }

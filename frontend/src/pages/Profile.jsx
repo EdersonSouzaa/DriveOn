@@ -1,8 +1,11 @@
 import { useEffect, useState } from 'react';
 import ClientLayout from '../components/ClientLayout';
+import PageHead from '../components/PageHead';
+import Alert from '../components/ui/Alert';
+import Field from '../components/ui/Field';
+import Icon from '../components/ui/Icon';
 import { useAuth } from '../context/AuthContext';
 import { usersApi } from '../api/usersApi';
-import '../styles/tela_perfil_cliente.css';
 
 function maskTelefone(value) {
   const digits = value.replace(/\D/g, '');
@@ -28,6 +31,7 @@ export default function Profile() {
   const [form, setForm] = useState(emptyForm);
   const [dataCadastro, setDataCadastro] = useState('');
   const [showSuccess, setShowSuccess] = useState(false);
+  const [erro, setErro] = useState('');
 
   useEffect(() => {
     loadProfile();
@@ -50,7 +54,7 @@ export default function Profile() {
       }
     } catch (error) {
       console.error('Erro ao carregar perfil:', error);
-      alert('Erro ao carregar dados do perfil. Tente novamente.');
+      setErro('Erro ao carregar dados do perfil. Tente novamente.');
     }
   }
 
@@ -60,6 +64,7 @@ export default function Profile() {
 
   async function handleSubmit(e) {
     e.preventDefault();
+    setErro('');
 
     try {
       await usersApi.updateProfile({
@@ -75,7 +80,7 @@ export default function Profile() {
       setTimeout(() => setShowSuccess(false), 3000);
     } catch (error) {
       console.error('Erro ao salvar perfil:', error);
-      alert('Erro ao salvar perfil: ' + error.message);
+      setErro('Erro ao salvar perfil: ' + error.message);
     }
   }
 
@@ -84,114 +89,93 @@ export default function Profile() {
   }
 
   return (
-    <ClientLayout active="perfil">
-      <div className="header-saudacao">
-        <h2 className="title-header">Meu Perfil</h2>
-        <p className="subtitle-header">Gerencie suas informações pessoais e dados de conta</p>
-      </div>
+    <ClientLayout>
+      <PageHead title="Meu Perfil" subtitle="Gerencie suas informações pessoais e dados de conta" />
 
-      <div className="perfil-container">
-        <div className="perfil-card">
-          <div className="perfil-header">
-            <div className="icon-box-perfil">
-              <img src="/assets/icone_profile.png" alt="perfil" width="30" height="30" />
-            </div>
-            <div className="perfil-title-group">
-              <h3>Informações Pessoais</h3>
-              <p>Atualize seus dados quando necessário</p>
-            </div>
-          </div>
+      <div className="split">
+        <section className="sheet">
+          <h2 className="sheet__title">Informações Pessoais</h2>
+          <p className="sheet__subtitle">Atualize seus dados quando necessário</p>
 
-          <form className="perfil-form" onSubmit={handleSubmit}>
-            <div className="form-row">
-              <div className="form-group">
-                <label htmlFor="nome">Nome Completo</label>
+          <form className="form" onSubmit={handleSubmit}>
+            <div className="form-grid form-grid--2">
+              <Field label="Nome Completo">
                 <input
                   type="text"
-                  id="nome"
                   placeholder="Seu nome completo"
+                  autoComplete="name"
                   value={form.nome}
                   onChange={(e) => updateField('nome', e.target.value)}
                   required
                 />
-              </div>
+              </Field>
 
-              <div className="form-group">
-                <label htmlFor="email">E-mail</label>
-                <input type="email" id="email" value={form.email} readOnly />
-              </div>
-            </div>
+              <Field label="E-mail">
+                <input type="email" value={form.email} readOnly />
+              </Field>
 
-            <div className="form-row">
-              <div className="form-group">
-                <label htmlFor="telefone">Telefone</label>
+              <Field label="Telefone">
                 <input
                   type="tel"
-                  id="telefone"
                   placeholder="(00) 00000-0000"
+                  autoComplete="tel"
                   value={form.telefone}
                   onChange={(e) => updateField('telefone', maskTelefone(e.target.value))}
                 />
-              </div>
+              </Field>
 
-              <div className="form-group">
-                <label htmlFor="cpf">CPF</label>
+              <Field label="CPF">
                 <input
                   type="text"
-                  id="cpf"
+                  inputMode="numeric"
                   placeholder="000.000.000-00"
                   maxLength={14}
                   value={form.cpf}
                   onChange={(e) => updateField('cpf', maskCPF(e.target.value))}
                 />
-              </div>
-            </div>
+              </Field>
 
-            <div className="form-row">
-              <div className="form-group">
-                <label htmlFor="cnh">CNH</label>
+              <Field label="CNH">
                 <input
                   type="text"
-                  id="cnh"
+                  inputMode="numeric"
                   placeholder="00000000000"
                   maxLength={11}
                   value={form.cnh}
                   onChange={(e) => updateField('cnh', e.target.value)}
                 />
-              </div>
+              </Field>
 
-              <div className="form-group">
-                <label htmlFor="data-cadastro">Data de Cadastro</label>
-                <input type="text" id="data-cadastro" value={dataCadastro} readOnly />
-              </div>
+              <Field label="Data de Cadastro">
+                <input type="text" value={dataCadastro} readOnly />
+              </Field>
             </div>
 
+            {erro && <Alert>{erro}</Alert>}
+            {showSuccess && <Alert type="success">Perfil atualizado com sucesso!</Alert>}
+
             <div className="form-actions">
-              <button type="button" className="btn-cancelar" onClick={cancelarEdicao}>
+              <button type="button" className="btn btn--line" onClick={cancelarEdicao}>
                 Cancelar
               </button>
-              <button type="submit" className="btn-salvar">
+              <button type="submit" className="btn btn--primary">
                 Salvar Alterações
               </button>
             </div>
           </form>
+        </section>
 
-          {showSuccess && (
-            <div className="mensagem-sucesso">
-              <p>✓ Perfil atualizado com sucesso!</p>
-            </div>
-          )}
-        </div>
-
-        <div className="info-card-perfil">
-          <h4>🔒 Segurança</h4>
+        <aside className="notes">
+          <h2>
+            <Icon name="lock" /> Segurança
+          </h2>
           <ul>
             <li>Seus dados estão protegidos e criptografados</li>
             <li>O e-mail não pode ser alterado por questões de segurança</li>
             <li>Mantenha seus dados atualizados para facilitar as locações</li>
             <li>Em caso de dúvidas, entre em contato com o suporte</li>
           </ul>
-        </div>
+        </aside>
       </div>
     </ClientLayout>
   );

@@ -1,7 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import AdminLayout from '../../components/AdminLayout';
+import PageHead from '../../components/PageHead';
+import Alert from '../../components/ui/Alert';
+import Icon from '../../components/ui/Icon';
+import Modal from '../../components/ui/Modal';
 import { usersApi } from '../../api/usersApi';
-import '../../styles/tela_gerencia_clientes.css';
 
 function formatarTelefone(telefone) {
   if (!telefone) return 'Não informado';
@@ -15,6 +18,9 @@ export default function AdminClients() {
   const [clientes, setClientes] = useState([]);
   const [busca, setBusca] = useState('');
   const [clienteParaExcluir, setClienteParaExcluir] = useState(null);
+  const [erroExclusao, setErroExclusao] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
 
   useEffect(() => {
     carregarClientes();
@@ -24,8 +30,12 @@ export default function AdminClients() {
     try {
       const data = await usersApi.listClients();
       setClientes(data);
+      setLoadError('');
     } catch (error) {
       console.error('Erro ao carregar clientes:', error);
+      setLoadError(error.message);
+    } finally {
+      setLoading(false);
     }
   }
 
@@ -41,6 +51,11 @@ export default function AdminClients() {
     );
   }, [clientes, busca]);
 
+  function abrirExclusao(cliente) {
+    setErroExclusao('');
+    setClienteParaExcluir(cliente);
+  }
+
   async function confirmarExclusao() {
     try {
       await usersApi.deleteClient(clienteParaExcluir.id);
@@ -48,45 +63,50 @@ export default function AdminClients() {
       carregarClientes();
     } catch (error) {
       console.error('Erro ao excluir cliente:', error);
-      alert('Erro ao excluir cliente');
+      setErroExclusao('Erro ao excluir cliente');
     }
   }
 
   return (
-    <AdminLayout active="clientes">
-      <header className="text_title">
-        <h1>Gerenciar Clientes</h1>
-        <p>Visualize, edite e gerencie os usuários cadastrados</p>
-      </header>
+    <AdminLayout>
+      <PageHead
+        title="Gerenciar Clientes"
+        subtitle="Visualize, edite e gerencie os usuários cadastrados"
+      />
 
-      <div className="action_input_search">
-        <input
-          type="text"
-          placeholder="Buscar cliente..."
-          value={busca}
-          onChange={(e) => setBusca(e.target.value)}
-        />
-        <button className="botao_new_client" type="button">
+      <form className="toolbar" role="search" onSubmit={(e) => e.preventDefault()}>
+        <div className="control-wrap">
+          <Icon name="search" />
+          <input
+            type="search"
+            className="control"
+            aria-label="Buscar cliente"
+            placeholder="Buscar cliente..."
+            value={busca}
+            onChange={(e) => setBusca(e.target.value)}
+          />
+        </div>
+        <button className="btn btn--line" type="submit">
           Buscar
         </button>
-      </div>
+      </form>
 
-      <table>
+      {loadError && <Alert>{loadError}</Alert>}
+
+      <table className="table" aria-busy={loading}>
         <thead>
           <tr>
-            <th>Nome</th>
-            <th>Email</th>
-            <th>Telefone</th>
-            <th>Status</th>
-            <th className="title_action">
-              <span className="title_action_text">Ações</span>
-            </th>
+            <th scope="col">Nome</th>
+            <th scope="col">Email</th>
+            <th scope="col">Telefone</th>
+            <th scope="col">Status</th>
+            <th scope="col">Ações</th>
           </tr>
         </thead>
         <tbody>
-          {clientesFiltrados.length === 0 && (
+          {!loading && !loadError && clientesFiltrados.length === 0 && (
             <tr>
-              <td colSpan={5} style={{ textAlign: 'center' }}>
+              <td colSpan={5} className="table__empty">
                 Nenhum cliente encontrado
               </td>
             </tr>
@@ -94,15 +114,26 @@ export default function AdminClients() {
 
           {clientesFiltrados.map((cliente) => (
             <tr key={cliente.id}>
-              <td>{cliente.nome}</td>
-              <td>{cliente.email}</td>
-              <td>{formatarTelefone(cliente.telefone)}</td>
-              <td>
-                <span className="status ativo">Ativo</span>
+              <td data-label="Nome">
+                <strong>{cliente.nome}</strong>
               </td>
-              <td className="btns">
-                <button type="button" onClick={() => setClienteParaExcluir(cliente)}>
-                  <img src="/assets/delete.png" className="delete" alt="Excluir" />
+              <td data-label="Email">{cliente.email}</td>
+              <td data-label="Telefone">{formatarTelefone(cliente.telefone)}</td>
+              <td data-label="Status">
+                <span className="status status--on">
+                  <span className="status__key" aria-hidden="true" />
+                  Ativo
+                </span>
+              </td>
+              <td data-label="Ações">
+                <button
+                  type="button"
+                  className="icon-btn icon-btn--danger"
+                  aria-label="Excluir"
+                  data-tip="Excluir"
+                  onClick={() => abrirExclusao(cliente)}
+                >
+                  <Icon name="trash" />
                 </button>
               </td>
             </tr>
@@ -111,25 +142,22 @@ export default function AdminClients() {
       </table>
 
       {clienteParaExcluir && (
-        <div className="modal-overlay" style={{ display: 'flex' }}>
-          <div className="modal-box">
-            <h2>Excluir cliente</h2>
-            <p>
-              Tem certeza que deseja excluir este cliente?
-              <br />
-              <span className="modal-warning">Essa ação não poderá ser desfeita.</span>
-            </p>
-
-            <div className="modal-actions">
-              <button className="btn-cancel" onClick={() => setClienteParaExcluir(null)}>
-                Cancelar
-              </button>
-              <button className="btn-delete" onClick={confirmarExclusao}>
-                Excluir
-              </button>
-            </div>
+        <Modal title="Excluir cliente" onClose={() => setClienteParaExcluir(null)}>
+          <p>
+            Tem certeza que deseja excluir este cliente?
+            <br />
+            <strong>Essa ação não poderá ser desfeita.</strong>
+          </p>
+          {erroExclusao && <Alert>{erroExclusao}</Alert>}
+          <div className="form-actions">
+            <button type="button" className="btn btn--line" onClick={() => setClienteParaExcluir(null)}>
+              Cancelar
+            </button>
+            <button type="button" className="btn btn--danger" onClick={confirmarExclusao}>
+              Excluir
+            </button>
           </div>
-        </div>
+        </Modal>
       )}
     </AdminLayout>
   );
