@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { useHideOnScroll, useReveal } from '../lib/motion';
 import Brand from './ui/Brand';
 import Icon from './ui/Icon';
 
@@ -8,6 +9,9 @@ import Icon from './ui/Icon';
 // "client": barra clara no topo. "admin": trilho lateral escuro. Abaixo de 1100px, menu recolhível.
 export default function AppShell({ variant, homePath, links, logoutLabel, children }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const main = useRef(null);
+  const hidden = useHideOnScroll();
+  useReveal(main);
   const navigate = useNavigate();
   const { logout } = useAuth();
 
@@ -25,7 +29,7 @@ export default function AppShell({ variant, homePath, links, logoutLabel, childr
 
   return (
     <div className={`shell shell--${variant}`}>
-      <header className={`shell__bar${variant === 'client' ? ' on-dark' : ''}${menuOpen ? ' is-open' : ''}`}>
+      <header className={`shell__bar${variant === 'client' ? ' on-dark' : ''}${hidden ? ' shell__bar--hidden' : ''}${menuOpen ? ' is-open' : ''}`}>
         <NavLink to={homePath} className="shell__brand" onClick={() => setMenuOpen(false)}>
           <Brand />
         </NavLink>
@@ -62,7 +66,7 @@ export default function AppShell({ variant, homePath, links, logoutLabel, childr
         </div>
       </header>
 
-      <main className="shell__main">{children}</main>
+      <main className="shell__main" ref={main}>{children}</main>
     </div>
   );
 }

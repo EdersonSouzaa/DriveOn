@@ -201,8 +201,8 @@ export default function Cars() {
           <section className="car-grid" aria-label="Catálogo DriveOn" aria-busy={loading}>
             {loading && [1, 2, 3].map((n) => <div className="skeleton car-grid__skeleton" key={n} />)}
 
-            {filteredCars.map((car) => (
-              <article className="car-card" key={car.id}>
+            {filteredCars.map((car, index) => (
+              <article className="car-card" key={car.id} data-reveal="up" style={{ '--i': index % 3 }}>
                 <div className="car-card__photo">
                   <CarPhoto car={car} sizes="(min-width: 75rem) 34rem, (min-width: 48rem) 46vw, 92vw" />
                   {car.destaque && <span className="tag">{car.destaque}</span>}

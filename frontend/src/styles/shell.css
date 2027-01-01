@@ -148,7 +148,13 @@
   justify-content: space-between;
   min-height: 4.75rem;
   padding-inline: var(--gutter);
+  transition: translate 420ms var(--ease);
   background: var(--marca-900);
+}
+
+/* Mesma barra inteligente da página inicial; no trilho lateral do admin não se aplica */
+.shell__bar--hidden:not(.is-open, :has(:focus-visible)) {
+  translate: 0 calc(-100% - 2px);
 }
 
 .shell--admin .shell__bar {
@@ -259,6 +265,10 @@
 
   .shell--client .shell__links .icon {
     display: none;
+  }
+
+  .shell--admin .shell__bar--hidden {
+    translate: none !important;
   }
 
   .shell--admin {

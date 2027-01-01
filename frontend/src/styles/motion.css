@@ -1,6 +1,6 @@
 /* Movimento: tudo segue a curva, do lado reto para o redondo.
-   `data-motion` vem de lib/motion.js: respeita o "reduzir movimento" do sistema
-   e a escolha feita no rodapé. Desligado, o conteúdo aparece pronto. */
+   `data-motion` vem de lib/motion.js: ligado por padrão, com botão no rodapé da
+   página inicial. Desligado, o conteúdo aparece pronto. */
 html[data-motion='on'] {
   /* Entrada e cadastro */
   .auth__panel {
@@ -24,8 +24,8 @@ html[data-motion='on'] {
   }
 
   /* Áreas logadas: abertura, depois o conteúdo */
-  .page-head > *,
-  .welcome__text > *,
+  .page-head > :not(h1),
+  .welcome__text > :not(h1),
   .metrics > div,
   .shell__main > :not(.page-head, .welcome, .toast, dialog) {
     animation: rise 600ms var(--ease) backwards;
@@ -54,33 +54,6 @@ html[data-motion='on'] {
     animation: settle 1.8s var(--ease) backwards;
   }
 
-  /* Cartões e linhas aparecem um após o outro */
-  :is(.car-grid, .fleet, .rentals, .faq, .reports, .shortcuts) > * {
-    animation: rise 600ms var(--ease) backwards;
-    animation-delay: calc(170ms + var(--step, 0) * 80ms);
-  }
-
-  :is(.car-grid, .fleet, .rentals, .faq, .reports, .shortcuts) > :nth-child(2) {
-    --step: 1;
-  }
-
-  :is(.car-grid, .fleet, .rentals, .faq, .reports, .shortcuts) > :nth-child(3) {
-    --step: 2;
-  }
-
-  :is(.car-grid, .fleet, .rentals, .faq, .reports, .shortcuts) > :nth-child(4) {
-    --step: 3;
-  }
-
-  :is(.car-grid, .fleet, .rentals, .faq, .reports, .shortcuts) > :nth-child(n + 5) {
-    --step: 4;
-  }
-
-  /* O pulso dos blocos de carregamento continua */
-  :is(.car-grid, .fleet, .rentals) > .skeleton {
-    animation: pulse 1.4s ease-in-out infinite alternate;
-  }
-
   .nav.is-open .nav__links > *,
   .nav.is-open .nav__actions {
     animation: rise 450ms var(--ease) backwards;
@@ -95,7 +68,7 @@ html[data-motion='on'] {
     animation-delay: 120ms;
   }
 
-  /* Página inicial: cada [data-reveal] espera a rolagem chegar (useReveal) */
+  /* Em todo o site: cada [data-reveal] espera a rolagem chegar (useReveal) */
   [data-reveal] {
     --shift: 2.5rem;
 
@@ -160,12 +133,12 @@ html[data-motion='on'] {
   }
 
   /* Ícones são desenhados a traço */
-  .landing :is(.range__features, .checklist, .trust__list) .icon {
+  :is(.range__features, .checklist, .trust__list, .shortcuts) .icon {
     stroke-dasharray: 80;
     transition: stroke-dashoffset 1600ms ease-out calc(var(--wait) + 250ms);
   }
 
-  .landing :is(.range__features, .checklist, .trust__list) > :not([data-seen]) .icon {
+  :is(.range__features, .checklist, .trust__list, .shortcuts) > :not([data-seen]) .icon {
     stroke-dashoffset: 80;
   }
 

@@ -132,7 +132,7 @@ O movimento fica em [motion.css](frontend/src/styles/motion.css) e segue a curva
 | Rolagem | Linha de progresso sob o menu e profundidade nas fotos, no computador |
 | Áreas logadas, entrada e cadastro | Título, indicadores e cartões em sequência |
 
-**Ligar e desligar.** Por padrão, vale o "reduzir movimento" do sistema. O botão no rodapé da página inicial muda isso e guarda a escolha no navegador. Desligado, todo o conteúdo aparece pronto. Os efeitos ligados à posição da rolagem só rodam em navegadores com `animation-timeline`; os demais funcionam em todos.
+**Ligar e desligar.** As animações vêm ligadas por padrão, mesmo com "reduzir movimento" ativo no sistema. O botão no rodapé da página inicial desliga em todo o site e guarda a escolha no navegador. Desligado, todo o conteúdo aparece pronto. Os efeitos ligados à posição da rolagem só rodam em navegadores com `animation-timeline`; os demais funcionam em todos.
 
 ## 6. Componentes
 

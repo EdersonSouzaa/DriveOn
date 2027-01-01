@@ -112,8 +112,8 @@ export default function AdminClients() {
             </tr>
           )}
 
-          {clientesFiltrados.map((cliente) => (
-            <tr key={cliente.id}>
+          {clientesFiltrados.map((cliente, index) => (
+            <tr key={cliente.id} data-reveal="up" style={{ '--i': index % 4 }}>
               <td data-label="Nome">
                 <strong>{cliente.nome}</strong>
               </td>

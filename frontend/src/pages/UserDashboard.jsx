@@ -50,7 +50,7 @@ export default function UserDashboard() {
       />
 
       <div className="shortcuts">
-        <Link to="/tela_carros" className="shortcut shortcut--photo on-dark">
+        <Link to="/tela_carros" className="shortcut shortcut--photo on-dark" data-reveal="photo">
           <Photo
             name="vehicles/suv/suv-audi-q8-city"
             widths={[800, 1600]}
@@ -64,7 +64,7 @@ export default function UserDashboard() {
           <Icon name="arrow-right" size={28} />
         </Link>
 
-        <Link to="/tela_calculadora" className="shortcut">
+        <Link to="/tela_calculadora" className="shortcut" data-reveal="up" style={{ '--i': 2 }}>
           <Icon name="calculator" size={28} />
           <span className="shortcut__text">
             <strong>Calculadora</strong>
@@ -73,7 +73,7 @@ export default function UserDashboard() {
           <Icon name="arrow-right" />
         </Link>
 
-        <Link to="/tela_duvidas" className="shortcut">
+        <Link to="/tela_duvidas" className="shortcut" data-reveal="up" style={{ '--i': 4 }}>
           <Icon name="help" size={28} />
           <span className="shortcut__text">
             <strong>Dúvidas?</strong>
