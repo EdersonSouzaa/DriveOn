@@ -8,51 +8,53 @@ Os valores ficam em [tokens.css](frontend/src/styles/tokens.css). Os outros arqu
 
 | Família | Tons |
 | --- | --- |
-| **Mata** (primária) | 950 `#061A14` · 900 `#0B2A20` · 800 `#113A2D` · 700 `#17503D` · 600 `#1F6A51` · 300 `#9CC4B4` · 100 `#DCEAE4` |
-| **Lilás** (secundária e destaque) | 700 `#4B3699` · 600 `#6B52C8` · 400 `#B3A1F0` · 300 `#CDC0F7` · 200 `#E0D8FB` · 100 `#F0ECFD` |
-| **Prata** (neutros) | 800 `#26312D` · 600 `#4A5853` · 500 `#5E6C67` · 400 `#7F8D88` · 300 `#B5C0BB` · 200 `#D6DEDB` · 100 `#E9EEEC` · 50 `#F4F6F5` |
+| **Marca**, azul meia-noite (primária) | 950 `#0A1128` · 900 `#121C3F` · 800 `#1B2958` · 700 `#283A78` · 600 `#364E9B` · 300 `#A3B1DC` · 100 `#DFE5F5` |
+| **Destaque**, água glacial (secundária e destaque) | 700 `#0C5560` · 600 `#0F7482` · 400 `#74C8CF` · 300 `#A5E1E4` · 200 `#CDEFF0` · 100 `#E8F8F8` |
+| **Neutro**, cinzas com um fio de azul | 800 `#272D3D` · 600 `#4C5468` · 500 `#5F687D` · 400 `#808A9E` · 300 `#B6BDCB` · 200 `#D7DCE5` · 100 `#EAEDF3` · 50 `#F4F6FA` |
+
+Os tokens têm nomes neutros (`--marca-*`, `--destaque-*`, `--neutro-*`). Para trocar a paleta do site, altere só `tokens.css`. O logo em SVG, o favicon, a cor em `index.html` e os PDFs de `AdminReports.jsx` têm as cores gravadas e precisam ser trocados à parte.
 
 ### Papéis
 
 | Token | Claro | Dentro de `.on-dark` | Uso |
 | --- | --- | --- | --- |
-| `--color-primary` | `#0B2A20` | `#CDC0F7` | Botão principal |
-| `--color-primary-hover` | `#17503D` | `#FFFFFF` | Botão principal, mouse em cima |
-| `--color-primary-active` | `#061A14` | `#B3A1F0` | Botão principal, pressionado |
-| `--color-on-primary` | `#FFFFFF` | `#0B2A20` | Texto do botão principal |
-| `--color-secondary` | `#CDC0F7` | igual | Cor de apoio |
-| `--color-accent` | `#6B52C8` | igual | Ícones e traçado da marca |
+| `--color-primary` | `#121C3F` | `#A5E1E4` | Botão principal |
+| `--color-primary-hover` | `#283A78` | `#FFFFFF` | Botão principal, mouse em cima |
+| `--color-primary-active` | `#0A1128` | `#74C8CF` | Botão principal, pressionado |
+| `--color-on-primary` | `#FFFFFF` | `#121C3F` | Texto do botão principal |
+| `--color-secondary` | `#A5E1E4` | igual | Cor de apoio |
+| `--color-accent` | `#0F7482` | igual | Ícones e traçado da marca |
 | `--color-background` | `#FFFFFF` | – | Fundo da página |
-| `--color-background-alt` | `#F4F6F5` | – | Faixas alternadas e área logada |
+| `--color-background-alt` | `#F4F6FA` | – | Faixas alternadas e área logada |
 | `--color-surface` | `#FFFFFF` | – | Cartões, painéis e janelas |
-| `--color-heading` | `#0B2A20` | `#FFFFFF` | Títulos e preços |
-| `--color-text` | `#26312D` | `#DFE8E4` | Texto |
-| `--color-text-muted` | `#5E6C67` | `#B9CBC4` | Texto de apoio |
-| `--color-border` | `#D6DEDB` | branco 20% | Divisórias |
-| `--color-border-control` | `#7F8D88` | branco 55% | Contorno de botões |
-| `--color-hover` | `#F0ECFD` | branco 10% | Mouse em cima de itens |
-| `--color-selected` | `#E0D8FB` | igual | Item escolhido |
-| `--color-focus` | `#6B52C8` | `#CDC0F7` | Contorno do foco |
+| `--color-heading` | `#121C3F` | `#FFFFFF` | Títulos e preços |
+| `--color-text` | `#272D3D` | `#DFE4F2` | Texto |
+| `--color-text-muted` | `#5F687D` | `#B9C3DE` | Texto de apoio |
+| `--color-border` | `#D7DCE5` | branco 20% | Divisórias |
+| `--color-border-control` | `#808A9E` | branco 55% | Contorno de botões |
+| `--color-hover` | `#E8F8F8` | branco 10% | Mouse em cima de itens |
+| `--color-selected` | `#CDEFF0` | igual | Item escolhido |
+| `--color-focus` | `#0F7482` | `#A5E1E4` | Contorno do foco |
 
 | Situação | Texto | Fundo |
 | --- | --- | --- |
 | Sucesso | `#17694C` | `#DCF1E7` |
 | Alerta | `#835300` | `#FBEDCF` |
 | Erro | `#B3202F` (mouse em cima `#8E1522`) | `#FDE8EA` |
-| Informação | `#4B3699` | `#F0ECFD` |
+| Informação | `#1F4F9C` | `#E5EDFB` |
 
 ### Contraste
 
 | Combinação | Razão |
 | --- | --- |
-| Texto sobre branco | 13,5:1 |
-| Texto de apoio sobre branco / prata 50 | 5,5:1 / 5,1:1 |
-| Texto de apoio sobre verde | 9,1:1 |
-| Verde sobre lilás 300 (e o inverso) | 9,1:1 |
+| Texto sobre branco | 13,7:1 |
+| Texto de apoio sobre branco / neutro 50 | 5,6:1 / 5,2:1 |
+| Texto de apoio sobre azul | 9,4:1 |
+| Azul sobre água 300 (e o inverso) | 11,5:1 |
 | Pares de sucesso, alerta, erro e informação | 5,6:1 ou mais |
 | Borda de campo sobre branco | 3,5:1 |
 
-O lilás 600 sobre lilás 200 fica em 4,2:1. Use só em ícones.
+A água 600 sobre água 200 fica em 4,5:1, no limite. Prefira usar só em ícones.
 
 ## 2. Tipografia
 
@@ -75,7 +77,7 @@ O lilás 600 sobre lilás 200 fica em 4,2:1. Use só em ícones.
 ## 3. Espaço e grade
 
 - **Espaços:** 4, 8, 12, 16, 24, 32, 48 e 64px (`--space-1` a `--space-16`)
-- **Entre seções:** `--section`, de 72 a 144px
+- **Entre seções:** `--section`, de 80 a 160px
 - **Margem lateral:** `--gutter`, de 20 a 72px
 - **Largura do conteúdo:** `--wrap`, 1376px
 - **Blocos na borda:** `--edge` alinha o texto de um bloco que encosta na tela com o conteúdo do restante da página
@@ -116,7 +118,19 @@ As linhas da frota no administrativo respondem à largura da própria lista, com
 | `--slow` | 640ms | Zoom da foto no cartão e aviso |
 | `--ease` | `cubic-bezier(0.2, 0.7, 0.2, 1)` | Curva padrão |
 
-Na página inicial, as fotos deslizam 56px a partir da borda ao entrar na tela. Navegadores sem `animation-timeline` mostram as fotos já no lugar. Com `prefers-reduced-motion`, todas as animações são desligadas.
+Todo o movimento de entrada fica em [motion.css](frontend/src/styles/motion.css) e segue a curva, do lado reto para o redondo.
+
+| Onde | O que acontece |
+| --- | --- |
+| Abertura da página inicial | A foto se abre, o texto sobe em sequência e a busca entra pela esquerda |
+| Fotos das seções | Abrem-se em "D" conforme a rolagem e assentam no tamanho final |
+| Títulos e listas | Sobem 48px e aparecem, uma coluna após a outra |
+| Como funciona | A pista é desenhada e os três passos surgem dentro dela |
+| Vitrine | O trilho de carros chega pela direita |
+| Entrada e cadastro | A foto assenta e o formulário sobe |
+| Áreas logadas | Título, indicadores e cartões aparecem em sequência |
+
+Navegadores sem `animation-timeline` mostram as seções já no lugar. Com `prefers-reduced-motion`, nenhuma dessas animações roda.
 
 ## 6. Componentes
 
@@ -124,9 +138,9 @@ Na página inicial, as fotos deslizam 56px a partir da borda ao entrar na tela. 
 | --- | --- | --- |
 | Marca | `ui/Brand.jsx` | `<Brand />` e `<BrandName />` (rodapé) |
 | Cabeçalho público | `Navbar.jsx` | Menu em tela cheia abaixo de 896px |
-| Áreas logadas | `AppShell.jsx` | Barra verde para clientes, lateral branca para administração |
+| Áreas logadas | `AppShell.jsx` | Barra azul para clientes, lateral branca para administração |
 | Abertura de página | `PageHead.jsx`, `Welcome.jsx` | Título, texto e ação; ou foto e indicadores |
-| Entrada e cadastro | `AuthLayout.jsx` | Painel em "D" sobre a foto |
+| Entrada e cadastro | `AuthLayout.jsx` | Cartão solto, de cantos regulares, entre o azul da marca e a foto |
 | Botões | `.btn` | `--primary`, `--line`, `--danger`, `--block`, `--lg` |
 | Botão de ícone | `.icon-btn` | 48px; sempre com `aria-label` |
 | Campo, busca e seleção | `ui/Field.jsx` | Rótulo, ícone e sufixo ligados ao controle |
@@ -148,10 +162,10 @@ Na página inicial, as fotos deslizam 56px a partir da borda ao entrar na tela. 
 
 | Estado | Tratamento |
 | --- | --- |
-| Mouse em cima | Muda o fundo; a seta avança 4px |
+| Mouse em cima | O fundo muda; no botão principal, a nova cor entra pelo lado reto. A seta avança 4px |
 | Foco | Contorno de 3px, visível no uso por teclado |
-| Pressionado | Tom mais escuro |
-| Escolhido | Fundo lilás em "D" e texto mais forte |
+| Pressionado | Tom mais escuro e leve redução do botão |
+| Escolhido | Fundo água em "D" e texto mais forte |
 | Desativado | Opacidade 55% |
 | Carregando | Blocos `.skeleton` nas listas; botão desativado com texto próprio no envio |
 | Vazio | Bloco `.empty` com explicação e, quando cabe, uma ação |
@@ -160,7 +174,7 @@ Na página inicial, as fotos deslizam 56px a partir da borda ao entrar na tela. 
 ## 7. Ao criar algo novo
 
 1. Use os tokens de papel (`--color-heading`), não os da paleta, sempre que houver um.
-2. Em fundo verde, coloque `.on-dark` no bloco. Os componentes se ajustam sozinhos.
+2. Em fundo azul, coloque `.on-dark` no bloco. Os componentes se ajustam sozinhos.
 3. O lado redondo aponta para o centro da tela quando o bloco encosta na borda.
 4. Use um botão principal por grupo de ações.
 5. Confira em 320px, 768px e 1440px.

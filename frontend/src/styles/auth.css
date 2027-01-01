@@ -1,16 +1,22 @@
+/* A tela inteira cabe na janela: o formulário é compacto e, no celular,
+   a foto fica com a altura que sobra. */
 .auth {
+  --r: 0.75rem;
+  --control: clamp(2.5rem, 5.4svh, 3rem);
   position: relative;
   display: grid;
-  grid-template-rows: auto 1fr;
+  grid-template-rows: minmax(3.5rem, 1fr) auto;
   min-height: 100svh;
-  background: var(--mata-900);
+  background: var(--marca-900);
 }
 
 .auth__photo {
-  height: 34vh;
+  position: relative;
 }
 
 .auth__photo img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -20,11 +26,12 @@
 .auth__panel {
   display: grid;
   grid-template-rows: auto 1fr;
-  gap: var(--space-8);
-  margin-top: -2.5rem;
-  padding: var(--space-8) var(--gutter) var(--space-12);
-  border-radius: 0 4.5rem 0 0;
+  gap: clamp(0.75rem, 2svh, 1.5rem);
+  margin: -2.5rem 0.75rem 0.75rem;
+  padding: var(--space-3) 1.25rem var(--space-2);
+  border-radius: 1.75rem;
   background: #fff;
+  box-shadow: var(--shadow-float);
   z-index: 1;
 }
 
@@ -39,26 +46,47 @@
 .auth__content {
   align-self: center;
   width: 100%;
-  max-width: 28rem;
 }
 
-.auth--wide .auth__content {
-  max-width: 40rem;
+.auth .form {
+  gap: clamp(1rem, 2.4svh, 1.5rem);
+}
+
+.auth .form-grid {
+  gap: clamp(0.625rem, 1.8svh, 1.125rem) var(--space-4);
+}
+
+.auth .btn {
+  border-radius: var(--r);
+}
+
+.auth .control {
+  padding-inline: 0.875rem;
+}
+
+.auth .field {
+  gap: var(--space-1);
+}
+
+.auth .field label {
+  line-height: 1.35;
 }
 
 .auth h1 {
-  font-size: var(--text-page);
+  font-size: clamp(1.75rem, 1.2rem + 2.2svh, 2.5rem);
   font-weight: 400;
 }
 
 .auth__lead {
-  margin: var(--space-3) 0 var(--space-8);
-  font-size: var(--text-lead);
+  margin: var(--space-1) 0 clamp(0.875rem, 2.6svh, 1.75rem);
+  font-size: 1rem;
+  line-height: 1.45;
   color: var(--color-text-muted);
 }
 
 .auth__foot {
-  margin-top: var(--space-6);
+  margin-top: var(--space-2);
+  font-size: 1rem;
 }
 
 .auth__done {
@@ -68,44 +96,146 @@
   height: 4.5rem;
   margin-bottom: var(--space-6);
   border-radius: var(--r) 99px 99px var(--r);
-  color: var(--mata-900);
-  background: var(--lilas-300);
+  color: var(--marca-900);
+  background: var(--destaque-300);
 }
 
+/* Login e confirmação têm pouco conteúdo: tudo pode ser maior */
+.auth:not(.auth--wide) {
+  --control: clamp(2.875rem, 7.4svh, 3.75rem);
+}
+
+.auth:not(.auth--wide) h1 {
+  font-size: min(clamp(2rem, 1.1rem + 3.2svh, 3rem), 9vw);
+}
+
+.auth:not(.auth--wide) .auth__lead {
+  margin: var(--space-2) 0 clamp(1.25rem, 4.4svh, 2.5rem);
+  font-size: 1.125rem;
+}
+
+.auth:not(.auth--wide) .form {
+  gap: clamp(1.25rem, 3.8svh, 2rem);
+}
+
+.auth:not(.auth--wide) .form-grid {
+  gap: clamp(1rem, 3svh, 1.5rem);
+}
+
+.auth:not(.auth--wide) .field {
+  gap: var(--space-2);
+}
+
+.auth:not(.auth--wide) :is(.field label, .auth__foot) {
+  font-size: 1.0625rem;
+}
+
+.auth:not(.auth--wide) .auth__foot {
+  margin-top: clamp(0.5rem, 2svh, 1.25rem);
+}
+
+/* Celular: campos curtos dividem a linha */
+@media (max-width: 35.99rem) {
+  .auth .control {
+    padding-inline: 0.625rem;
+  }
+
+  .auth--wide .form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-3);
+  }
+
+  .auth--wide .form-grid > :is(:nth-child(-n + 2), :last-child, :nth-child(5):nth-last-child(2)) {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 59.99rem) and (max-height: 46rem) {
+  .auth {
+    grid-template-rows: minmax(2.75rem, 1fr) auto;
+  }
+
+  .auth--wide .auth__panel {
+    gap: 0;
+    margin-bottom: 0.5rem;
+    padding-bottom: 0;
+  }
+
+  .auth--wide .auth__lead {
+    display: none;
+  }
+
+  .auth--wide h1 {
+    margin-bottom: var(--space-3);
+  }
+}
+
+/* Cartão solto entre o fundo da marca e a fotografia */
 @media (min-width: 60rem) {
   .auth {
     grid-template-rows: 1fr;
-    grid-template-columns: minmax(34rem, 44%);
+    grid-template-columns: 35rem;
+    align-items: center;
+    padding: 0.75rem clamp(2rem, 7vw, 9rem);
   }
 
   .auth--wide {
-    grid-template-columns: minmax(40rem, 54%);
+    grid-template-columns: 45rem;
   }
 
   .auth__photo {
     position: absolute;
-    inset: 0 0 0 32%;
-    height: auto;
+    inset: 0 0 0 calc(clamp(2rem, 7vw, 9rem) + 26rem);
     overflow: hidden;
   }
 
   .auth--wide .auth__photo {
-    left: 41%;
+    left: calc(clamp(2rem, 7vw, 9rem) + 34rem);
   }
 
   .auth__photo img {
     position: sticky;
-    top: 0;
+    inset: 0 auto auto;
     height: 100svh;
   }
 
   .auth__panel {
+    gap: clamp(0.5rem, 9svh - 2.5rem, 2.5rem);
     margin: 0;
-    padding: var(--space-8) clamp(3rem, 6vw, 7rem) var(--space-12) var(--gutter);
-    border-radius: 0 10rem 10rem 0;
+    padding: clamp(0.75rem, 8svh - 2.25rem, 3rem) 3.5rem clamp(0.5rem, 6svh - 1.75rem, 2rem);
+    border-radius: 2rem;
   }
 
-  .auth__top {
-    padding-right: 3rem;
+  .auth:not(.auth--wide) .auth__panel {
+    gap: clamp(1rem, 5.5svh, 3.5rem);
+    padding-block: clamp(1.25rem, 5svh, 3rem) clamp(0.75rem, 3.5svh, 2.25rem);
+  }
+
+  .auth--wide {
+    --control: clamp(2.5rem, 6.4svh, 3.5rem);
+  }
+
+  .auth--wide h1 {
+    font-size: clamp(1.75rem, 7svh - 0.875rem, 3rem);
+  }
+
+  .auth--wide .auth__lead {
+    margin-bottom: clamp(0.875rem, 12svh - 3.5rem, 2.25rem);
+  }
+
+  .auth--wide .form {
+    gap: clamp(1rem, 10svh - 2.9rem, 2rem);
+  }
+
+  .auth--wide .form-grid {
+    gap: clamp(0.625rem, 2.3svh, 1.5rem) var(--space-6);
+  }
+
+  .auth--wide .field {
+    gap: clamp(0.25rem, 0.85svh, 0.5rem);
+  }
+
+  .auth__content > .btn:last-child {
+    margin-bottom: var(--space-4);
   }
 }

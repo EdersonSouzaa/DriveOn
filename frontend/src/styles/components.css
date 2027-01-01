@@ -15,7 +15,7 @@
 }
 
 .on-dark .brand__line {
-  fill: var(--lilas-300);
+  fill: var(--destaque-300);
 }
 
 a:hover > .brand .brand__line {
@@ -39,7 +39,13 @@ a:hover > .brand .brand__line {
   transition:
     background-color var(--fast),
     border-color var(--fast),
-    color var(--fast);
+    color var(--fast),
+    background-size 420ms var(--ease),
+    scale var(--fast) var(--ease);
+}
+
+.btn:active:not(:disabled) {
+  scale: 0.975;
 }
 
 .btn--lg {
@@ -63,13 +69,15 @@ a.btn:hover .icon--arrow-right {
   cursor: not-allowed;
 }
 
+/* No hover, a cor entra pelo lado reto e percorre o "D" */
 .btn--primary {
   color: var(--color-on-primary);
-  background: var(--color-primary);
+  background: var(--color-primary) linear-gradient(var(--color-primary-hover), var(--color-primary-hover)) no-repeat
+    0 0 / 0% 100%;
 }
 
 .btn--primary:hover:not(:disabled) {
-  background: var(--color-primary-hover);
+  background-size: 100% 100%;
 }
 
 .btn--primary:active:not(:disabled) {
@@ -135,7 +143,7 @@ a.btn:hover .icon--arrow-right {
 }
 
 .arrows .icon-btn:hover {
-  background: var(--lilas-300);
+  background: var(--destaque-300);
 }
 
 .arrows .icon-btn:first-child {
@@ -164,7 +172,7 @@ a.btn:hover .icon--arrow-right {
 }
 
 .on-dark .link:hover {
-  text-decoration-color: var(--lilas-300);
+  text-decoration-color: var(--destaque-300);
 }
 
 .link--back {
@@ -195,39 +203,39 @@ a.btn:hover .icon--arrow-right {
   min-width: 0;
   height: var(--control);
   padding: 0 1rem;
-  border: 1.5px solid var(--prata-400);
+  border: 1.5px solid var(--neutro-400);
   border-radius: var(--r);
   font-size: 1rem;
-  color: var(--mata-900);
+  color: var(--marca-900);
   background: #fff;
   transition: border-color var(--fast);
 }
 
 .control:hover {
-  border-color: var(--mata-900);
+  border-color: var(--marca-900);
 }
 
 .control:focus-visible {
-  border-color: var(--lilas-600);
+  border-color: var(--destaque-600);
   outline-offset: 0;
 }
 
 .control::placeholder {
-  color: var(--prata-500);
+  color: var(--neutro-500);
   opacity: 1;
 }
 
 .control:read-only:not(select) {
-  color: var(--prata-600);
-  border-color: var(--prata-200);
-  background: var(--prata-50);
+  color: var(--neutro-600);
+  border-color: var(--neutro-200);
+  background: var(--neutro-50);
 }
 
 select.control {
   padding-right: 2.5rem;
   appearance: none;
   background: #fff
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%230b2a20' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23121c3f' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
     no-repeat right 0.875rem center;
 }
 
@@ -239,7 +247,7 @@ select.control {
   position: absolute;
   top: 50%;
   left: 1rem;
-  color: var(--mata-900);
+  color: var(--marca-900);
   pointer-events: none;
   translate: 0 -50%;
 }
@@ -253,7 +261,7 @@ select.control {
   top: 50%;
   right: 1rem;
   font-size: var(--text-small);
-  color: var(--prata-800);
+  color: var(--neutro-800);
   pointer-events: none;
   translate: 0 -50%;
 }
@@ -296,7 +304,7 @@ select.control {
 /* Busca da página inicial */
 .finder {
   display: grid;
-  gap: var(--space-4);
+  gap: var(--space-6);
   align-items: end;
 }
 
@@ -305,7 +313,7 @@ select.control {
 }
 
 .finder .control:hover {
-  border-color: var(--mata-900);
+  border-color: var(--marca-900);
 }
 
 @media (min-width: 40rem) {
@@ -337,8 +345,8 @@ select.control {
   font-size: var(--text-small);
   font-weight: 600;
   line-height: 1.2;
-  color: var(--mata-900);
-  background: var(--lilas-200);
+  color: var(--marca-900);
+  background: var(--destaque-200);
 }
 
 .status {
@@ -347,7 +355,7 @@ select.control {
   gap: var(--space-2);
   font-size: var(--text-small);
   font-weight: 600;
-  color: var(--prata-600);
+  color: var(--neutro-600);
 }
 
 .status__key {
@@ -382,8 +390,8 @@ select.control {
   line-height: 1.4;
   letter-spacing: 0.04em;
   white-space: nowrap;
-  color: var(--mata-900);
-  background: var(--prata-100);
+  color: var(--marca-900);
+  background: var(--neutro-100);
 }
 
 .specs {
@@ -495,7 +503,7 @@ select.control {
 
 .skeleton {
   border-radius: var(--curve-md);
-  background: var(--prata-200);
+  background: var(--neutro-200);
   animation: pulse 1.4s ease-in-out infinite alternate;
 }
 
@@ -503,7 +511,7 @@ select.control {
   width: 3rem;
   height: 3rem;
   margin: 40vh auto;
-  border: 9px solid var(--mata-900);
+  border: 9px solid var(--marca-900);
   border-left: 0;
   border-radius: 0 99px 99px 0;
   animation: pulse 0.8s ease-in-out infinite alternate;
@@ -528,19 +536,6 @@ select.control {
   }
 }
 
-/* A foto entra percorrendo a curva, da base reta para a ponta */
-@keyframes drive-in {
-  from {
-    translate: -3.5rem 0;
-  }
-}
-
-@keyframes drive-in-right {
-  from {
-    translate: 3.5rem 0;
-  }
-}
-
 /* Carro */
 .car-card {
   position: relative;
@@ -553,7 +548,7 @@ select.control {
 
 .car-card__photo {
   overflow: hidden;
-  background: var(--prata-200);
+  background: var(--neutro-200);
 }
 
 .car-card__photo img {
@@ -564,7 +559,7 @@ select.control {
 }
 
 .car-card:hover .car-card__photo img {
-  scale: 1.03;
+  scale: 1.04;
 }
 
 .car-card .tag {
@@ -578,8 +573,8 @@ select.control {
   grid-template-columns: 1fr auto;
   align-items: baseline;
   align-content: start;
-  gap: var(--space-3) var(--space-4);
-  padding: 1.5rem 1.75rem 1.75rem;
+  gap: var(--space-4);
+  padding: 1.875rem 2rem 2rem;
 }
 
 .car-card__body > :is(.specs, .car-card__actions) {
@@ -593,8 +588,8 @@ select.control {
 .car-card__actions {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: var(--space-3);
-  margin-top: var(--space-3);
+  gap: var(--space-4);
+  margin-top: var(--space-4);
 }
 
 .car-card__actions .btn {
@@ -604,7 +599,7 @@ select.control {
 @media (max-width: 29.99rem) {
   .car-card__body {
     grid-template-columns: 1fr;
-    padding: 1.25rem;
+    padding: 1.5rem;
   }
 }
 
@@ -625,7 +620,7 @@ select.control {
 }
 
 .modal::backdrop {
-  background: rgb(6 26 20 / 0.72);
+  background: rgb(10 17 40 / 0.72);
   animation: fade 200ms;
 }
 
@@ -684,7 +679,7 @@ select.control {
 
 .details div {
   padding: 0.875rem 1rem;
-  background: var(--lilas-100);
+  background: var(--destaque-100);
 }
 
 .details dt {

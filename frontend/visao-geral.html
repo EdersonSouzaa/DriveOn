@@ -23,8 +23,8 @@
         height: 100dvh;
         overflow: hidden;
         font: 500 14px/1.4 'Instrument Sans', system-ui, sans-serif;
-        color: #dfe8e4;
-        background: #26312d;
+        color: #dfe4f2;
+        background: #272d3d;
       }
       header {
         display: flex;
@@ -35,7 +35,7 @@
       button {
         min-height: 32px;
         padding: 0 16px;
-        border: 1px solid #7f8d88;
+        border: 1px solid #808a9e;
         border-radius: 4px 99px 99px 4px;
         font: inherit;
         color: #fff;
@@ -43,12 +43,12 @@
         cursor: pointer;
       }
       button[aria-pressed='true'] {
-        color: #0b2a20;
-        border-color: #cdc0f7;
-        background: #cdc0f7;
+        color: #121c3f;
+        border-color: #a5e1e4;
+        background: #a5e1e4;
       }
       button:focus-visible {
-        outline: 2px solid #cdc0f7;
+        outline: 2px solid #a5e1e4;
         outline-offset: 2px;
       }
       #palco {
@@ -158,8 +158,8 @@
         quadro.addEventListener('load', () => {
           const doc = quadro.contentDocument;
           const estilo = doc.createElement('style');
-          // Mantém o hero com a altura de uma tela de 900px, mesmo com o quadro esticado.
-          estilo.textContent = '@media(min-width:64rem){.hero__photo{height:744px!important}} html{overflow:hidden}';
+          // Mostra as seções já animadas e mantém o hero com a altura de uma tela de 900px, mesmo com o quadro esticado.
+          estilo.textContent = '@media(min-width:64rem){.hero__photo{min-height:628px!important}} html{overflow:hidden} .landing *{animation:none!important}';
           doc.head.append(estilo);
           const carregarFotos = () => doc.querySelectorAll('img[loading=lazy]').forEach((img) => (img.loading = 'eager'));
           new MutationObserver(carregarFotos).observe(doc.body, { childList: true, subtree: true });

@@ -51,7 +51,7 @@
 .welcome {
   display: grid;
   margin-bottom: clamp(2rem, 4vw, 3.5rem);
-  background: var(--mata-900);
+  background: var(--marca-900);
 }
 
 .welcome__text {
@@ -104,7 +104,7 @@
   font-weight: 350;
   line-height: 1;
   letter-spacing: -0.04em;
-  color: var(--lilas-300);
+  color: var(--destaque-300);
 }
 
 @media (min-width: 60rem) {
@@ -176,13 +176,13 @@
   gap: var(--space-4);
   padding: clamp(1.25rem, 6vw, 2rem);
   border-radius: var(--curve-md);
-  color: var(--mata-900);
-  background: var(--lilas-200);
+  color: var(--marca-900);
+  background: var(--destaque-200);
   transition: background-color var(--fast);
 }
 
 .shortcut:hover {
-  background: var(--lilas-300);
+  background: var(--destaque-300);
 }
 
 .shortcut__text {
@@ -205,11 +205,11 @@
   padding: 0 0 var(--space-6);
   overflow: hidden;
   color: #fff;
-  background: var(--mata-900);
+  background: var(--marca-900);
 }
 
 .shortcut--photo:hover {
-  background: var(--mata-800);
+  background: var(--marca-800);
 }
 
 .shortcut--photo img {
@@ -270,7 +270,7 @@
 
 .car-grid {
   display: grid;
-  gap: var(--space-8) var(--space-6);
+  gap: var(--space-8);
 }
 
 .car-grid__skeleton {
@@ -363,11 +363,11 @@
   width: 1rem;
   height: 1rem;
   border-radius: 2px 99px 99px 2px;
-  background: var(--mata-900);
+  background: var(--marca-900);
 }
 
 .trip div:last-child::before {
-  background: var(--lilas-600);
+  background: var(--destaque-600);
 }
 
 .trip div:first-child::after {
@@ -377,7 +377,7 @@
   right: 0;
   left: 1.75rem;
   height: 4px;
-  background: var(--lilas-200);
+  background: var(--destaque-200);
 }
 
 .trip div:last-child {
@@ -447,7 +447,7 @@
   gap: var(--space-6);
   padding: clamp(1.75rem, 4vw, 3rem) clamp(2rem, 5vw, 4rem) clamp(1.75rem, 4vw, 3rem) clamp(1.5rem, 3vw, 2.5rem);
   border-radius: var(--r) 5rem 5rem var(--r);
-  background: var(--mata-900);
+  background: var(--marca-900);
   animation: rise 400ms var(--ease);
 }
 
@@ -484,14 +484,14 @@
   font-weight: 350;
   line-height: 1.1;
   letter-spacing: -0.04em;
-  color: var(--lilas-300);
+  color: var(--destaque-300);
 }
 
 .notes {
   align-self: start;
   padding: clamp(1.5rem, 3vw, 2.25rem);
   border-radius: var(--curve-md);
-  background: var(--lilas-200);
+  background: var(--destaque-200);
 }
 
 .notes h2 {
@@ -516,7 +516,7 @@
 /* Dúvidas */
 .faq {
   display: grid;
-  gap: var(--space-3);
+  gap: var(--space-4);
 }
 
 .faq__item {
@@ -526,7 +526,7 @@
 }
 
 .faq__item.is-open {
-  background: var(--lilas-200);
+  background: var(--destaque-200);
 }
 
 .faq__item button {
@@ -596,7 +596,7 @@
 
 .fleet {
   display: grid;
-  gap: var(--space-3);
+  gap: var(--space-4);
   container-type: inline-size;
 }
 
@@ -730,13 +730,13 @@
   padding: var(--space-4) var(--space-6);
   font-size: var(--text-small);
   font-weight: 600;
-  color: var(--mata-900);
-  background: var(--lilas-200);
+  color: var(--marca-900);
+  background: var(--destaque-200);
 }
 
 .table td {
   padding: var(--space-4) var(--space-6);
-  border-bottom: 1px solid var(--prata-100);
+  border-bottom: 1px solid var(--neutro-100);
   overflow-wrap: anywhere;
 }
 
@@ -749,7 +749,7 @@
 }
 
 .table tbody tr:hover {
-  background: var(--lilas-100);
+  background: var(--destaque-100);
 }
 
 .table td .icon-btn {
@@ -782,7 +782,7 @@
 
   .table tr {
     padding: var(--space-4) var(--space-6);
-    border-bottom: 1px solid var(--prata-200);
+    border-bottom: 1px solid var(--neutro-200);
   }
 
   .table td {
@@ -816,12 +816,12 @@
   gap: var(--space-4);
   padding: clamp(1.75rem, 4vw, 3.5rem);
   border-radius: var(--r) 5rem 5rem var(--r);
-  color: var(--mata-900);
-  background: var(--lilas-200);
+  color: var(--marca-900);
+  background: var(--destaque-200);
 }
 
 .report:nth-child(2) {
-  background: var(--mata-100);
+  background: var(--marca-100);
 }
 
 .report > .icon {

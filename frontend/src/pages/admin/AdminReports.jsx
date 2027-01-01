@@ -9,9 +9,9 @@ import { carsApi } from '../../api/carsApi';
 import { usersApi } from '../../api/usersApi';
 
 // Cores do Design System em RGB, formato exigido pelo jsPDF
-const GREEN = [11, 42, 32];
-const LILAC = [205, 192, 247];
-const MIST = [244, 246, 245];
+const BRAND = [18, 28, 63];
+const ACCENT = [165, 225, 228];
+const MIST = [244, 246, 250];
 
 const STATUS_LABEL = {
   DISPONIVEL: 'Disponível',
@@ -32,9 +32,9 @@ async function gerarRelatorioFrota() {
   const cars = await carsApi.list();
   const doc = new jsPDF();
 
-  doc.setFillColor(...GREEN);
+  doc.setFillColor(...BRAND);
   doc.rect(0, 0, 210, 30, 'F');
-  doc.setFillColor(...LILAC);
+  doc.setFillColor(...ACCENT);
   doc.rect(0, 30, 210, 1.5, 'F');
   doc.setTextColor(255);
   doc.setFontSize(18);
@@ -51,7 +51,7 @@ async function gerarRelatorioFrota() {
       STATUS_LABEL[c.status] || c.status,
     ]),
     theme: 'grid',
-    headStyles: { fillColor: GREEN },
+    headStyles: { fillColor: BRAND },
     alternateRowStyles: { fillColor: MIST },
   });
 
@@ -68,9 +68,9 @@ async function gerarRelatorioClientes() {
 
   const doc = new jsPDF();
 
-  doc.setFillColor(...GREEN);
+  doc.setFillColor(...BRAND);
   doc.rect(0, 0, 210, 30, 'F');
-  doc.setFillColor(...LILAC);
+  doc.setFillColor(...ACCENT);
   doc.rect(0, 30, 210, 1.5, 'F');
   doc.setTextColor(255);
   doc.setFontSize(18);
@@ -89,7 +89,7 @@ async function gerarRelatorioClientes() {
     head: [['Nome', 'E-mail', 'Telefone', 'Status']],
     body: clientes.map((c) => [c.nome || 'N/A', c.email || 'N/A', formatarTelefone(c.telefone), 'Ativo']),
     theme: 'grid',
-    headStyles: { fillColor: GREEN, textColor: 255, fontStyle: 'bold' },
+    headStyles: { fillColor: BRAND, textColor: 255, fontStyle: 'bold' },
     alternateRowStyles: { fillColor: MIST },
     margin: { top: 60 },
   });

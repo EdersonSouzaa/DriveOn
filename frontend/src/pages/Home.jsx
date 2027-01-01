@@ -488,7 +488,7 @@ export default function Home() {
           </ul>
         </section>
 
-        <section className="section section--green on-dark" id="como-funciona">
+        <section className="section section--brand on-dark" id="como-funciona">
           <div className="wrap section__head">
             <h2 className="title title--xl">Como funciona</h2>
             <p className="lead">Simples, rápido e seguro</p>

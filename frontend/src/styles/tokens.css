@@ -16,51 +16,51 @@
 }
 
 :root {
-  /* Mata: verde de corrida, cor da marca */
-  --mata-950: #061a14;
-  --mata-900: #0b2a20;
-  --mata-800: #113a2d;
-  --mata-700: #17503d;
-  --mata-600: #1f6a51;
-  --mata-300: #9cc4b4;
-  --mata-100: #dceae4;
+  /* Marca: azul meia-noite */
+  --marca-950: #0a1128;
+  --marca-900: #121c3f;
+  --marca-800: #1b2958;
+  --marca-700: #283a78;
+  --marca-600: #364e9b;
+  --marca-300: #a3b1dc;
+  --marca-100: #dfe5f5;
 
-  /* Lilás: o reflexo da lataria, cor de destaque */
-  --lilas-700: #4b3699;
-  --lilas-600: #6b52c8;
-  --lilas-400: #b3a1f0;
-  --lilas-300: #cdc0f7;
-  --lilas-200: #e0d8fb;
-  --lilas-100: #f0ecfd;
+  /* Destaque: água glacial */
+  --destaque-700: #0c5560;
+  --destaque-600: #0f7482;
+  --destaque-400: #74c8cf;
+  --destaque-300: #a5e1e4;
+  --destaque-200: #cdeff0;
+  --destaque-100: #e8f8f8;
 
-  /* Prata: neutros com um fio de verde */
-  --prata-800: #26312d;
-  --prata-600: #4a5853;
-  --prata-500: #5e6c67;
-  --prata-400: #7f8d88;
-  --prata-300: #b5c0bb;
-  --prata-200: #d6dedb;
-  --prata-100: #e9eeec;
-  --prata-50: #f4f6f5;
+  /* Neutros: cinzas com um fio de azul */
+  --neutro-800: #272d3d;
+  --neutro-600: #4c5468;
+  --neutro-500: #5f687d;
+  --neutro-400: #808a9e;
+  --neutro-300: #b6bdcb;
+  --neutro-200: #d7dce5;
+  --neutro-100: #eaedf3;
+  --neutro-50: #f4f6fa;
 
   /* Papéis */
-  --color-primary: var(--mata-900);
-  --color-primary-hover: var(--mata-700);
-  --color-primary-active: var(--mata-950);
+  --color-primary: var(--marca-900);
+  --color-primary-hover: var(--marca-700);
+  --color-primary-active: var(--marca-950);
   --color-on-primary: #fff;
-  --color-secondary: var(--lilas-300);
-  --color-accent: var(--lilas-600);
+  --color-secondary: var(--destaque-300);
+  --color-accent: var(--destaque-600);
   --color-background: #fff;
-  --color-background-alt: var(--prata-50);
+  --color-background-alt: var(--neutro-50);
   --color-surface: #fff;
-  --color-heading: var(--mata-900);
-  --color-text: var(--prata-800);
-  --color-text-muted: var(--prata-500);
-  --color-border: var(--prata-200);
-  --color-border-control: var(--prata-400);
-  --color-hover: var(--lilas-100);
-  --color-selected: var(--lilas-200);
-  --color-focus: var(--lilas-600);
+  --color-heading: var(--marca-900);
+  --color-text: var(--neutro-800);
+  --color-text-muted: var(--neutro-500);
+  --color-border: var(--neutro-200);
+  --color-border-control: var(--neutro-400);
+  --color-hover: var(--destaque-100);
+  --color-selected: var(--destaque-200);
+  --color-focus: var(--destaque-600);
 
   --color-success: #17694c;
   --color-success-bg: #dcf1e7;
@@ -69,8 +69,8 @@
   --color-error: #b3202f;
   --color-error-hover: #8e1522;
   --color-error-bg: #fde8ea;
-  --color-info: var(--lilas-700);
-  --color-info-bg: var(--lilas-100);
+  --color-info: #1f4f9c;
+  --color-info-bg: #e5edfb;
 
   /* Tipografia */
   --font-display: 'Funnel Display', 'Segoe UI', system-ui, sans-serif;
@@ -94,7 +94,7 @@
   --space-8: 2rem;
   --space-12: 3rem;
   --space-16: 4rem;
-  --section: clamp(4.5rem, 3rem + 6vw, 9rem);
+  --section: clamp(5rem, 3.25rem + 6.5vw, 10rem);
   --gutter: clamp(1.25rem, 4.5vw, 4.5rem);
   --wrap: 86rem;
   /* Margem que alinha blocos sangrados ao conteúdo */
@@ -107,7 +107,7 @@
   --curve-lg: 0 clamp(4rem, 9vw, 9rem) clamp(4rem, 9vw, 9rem) 0;
   --curve-lg-left: clamp(4rem, 9vw, 9rem) 0 0 clamp(4rem, 9vw, 9rem);
 
-  --shadow-float: 0 28px 64px -16px rgb(6 26 20 / 0.32);
+  --shadow-float: 0 28px 64px -16px rgb(10 17 40 / 0.32);
   --control: 3.25rem;
 
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
@@ -117,16 +117,16 @@
 
 .on-dark,
 .shell--client .page-head {
-  --color-primary: var(--lilas-300);
+  --color-primary: var(--destaque-300);
   --color-primary-hover: #fff;
-  --color-primary-active: var(--lilas-400);
-  --color-on-primary: var(--mata-900);
+  --color-primary-active: var(--destaque-400);
+  --color-on-primary: var(--marca-900);
   --color-heading: #fff;
-  --color-text: #dfe8e4;
-  --color-text-muted: #b9cbc4;
+  --color-text: #dfe4f2;
+  --color-text-muted: #b9c3de;
   --color-border: rgb(255 255 255 / 0.2);
   --color-border-control: rgb(255 255 255 / 0.55);
   --color-hover: rgb(255 255 255 / 0.1);
-  --color-focus: var(--lilas-300);
+  --color-focus: var(--destaque-300);
   color: var(--color-text);
 }

@@ -1,7 +1,7 @@
 import Icon from './ui/Icon';
 import Photo from './ui/Photo';
 
-// Abertura dos painéis: saudação e números sobre o verde, fotografia em curva à direita.
+// Abertura dos painéis: saudação e números sobre o azul da marca, fotografia em curva à direita.
 export default function Welcome({ title, subtitle, photo, metrics }) {
   return (
     <section className="welcome on-dark">

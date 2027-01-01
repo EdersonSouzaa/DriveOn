@@ -3,7 +3,7 @@ import Brand from './ui/Brand';
 import Icon from './ui/Icon';
 import Photo from './ui/Photo';
 
-// Painel em "D" encostado à esquerda; a fotografia ocupa o restante da tela.
+// Cartão branco solto sobre o encontro do azul da marca com a fotografia.
 export default function AuthLayout({ photo, wide = false, back = true, children }) {
   return (
     <main className={`auth${wide ? ' auth--wide' : ''}`}>

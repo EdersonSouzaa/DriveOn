@@ -10,6 +10,7 @@ import './styles/shell.css';
 import './styles/landing.css';
 import './styles/auth.css';
 import './styles/pages.css';
+import './styles/motion.css';
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>

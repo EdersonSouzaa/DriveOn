@@ -11,7 +11,7 @@ O símbolo tem duas partes: a **curva**, que é a pista, e o **traçado**, a for
 | Versão | Arquivo em `frontend/public/assets/brand` | Uso |
 | --- | --- | --- |
 | Horizontal | `logo-driveon.svg` | Fundos claros. É a versão principal |
-| Horizontal clara | `logo-driveon-light.svg` | Fundos verdes ou fotos escuras |
+| Horizontal clara | `logo-driveon-light.svg` | Fundos azuis ou fotos escuras |
 | Compacta | `logo-driveon-compact.svg` | Espaços quadrados ou estreitos |
 | Símbolo | `symbol-driveon.svg`, `symbol-driveon-light.svg` | Quando o nome já aparece por perto |
 | Ícone | `favicon.svg`, `favicon-48.png`, `apple-touch-icon.png` | Aba do navegador e atalho no celular |
@@ -20,8 +20,8 @@ No código, use `<Brand />`, que troca as cores sozinho dentro de `.on-dark`.
 
 | Parte | Fundo claro | Fundo escuro |
 | --- | --- | --- |
-| Curva e nome | `#0B2A20` | `#FFFFFF` |
-| Traçado | `#6B52C8` | `#CDC0F7` |
+| Curva e nome | `#121C3F` | `#FFFFFF` |
+| Traçado | `#0F7482` | `#A5E1E4` |
 
 ### Regras
 
@@ -46,7 +46,7 @@ No código, use `<Brand />`, que troca as cores sozinho dentro de `.on-dark`.
 
 - **Forma:** um lado reto, outro redondo. O lado reto é a origem e o redondo aponta para onde se vai.
 - **Encosto na borda:** blocos em "D" saem da margem da tela, como uma pista que continua fora do quadro. Na direita, a forma é espelhada.
-- **Cor:** o verde conduz, o lilás chama a atenção e a prata descansa. Detalhes em [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md).
+- **Cor:** o azul meia-noite conduz, a água glacial chama a atenção e os cinzas descansam. Detalhes em [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md).
 
 ## Fotografia
 
