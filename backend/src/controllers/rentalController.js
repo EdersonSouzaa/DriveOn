@@ -7,9 +7,9 @@ function diffInDays(start, end) {
 
 async function createRental(req, res) {
   try {
-    const { userId, carId, retirada, devolucao } = req.body;
+    const { carId, retirada, devolucao } = req.body;
 
-    if (!userId || !carId || !retirada || !devolucao) {
+    if (!carId || !retirada || !devolucao) {
       return res.status(400).json({ error: 'Campos obrigatórios não preenchidos' });
     }
 
@@ -27,7 +27,7 @@ async function createRental(req, res) {
     const [rental] = await prisma.$transaction([
       prisma.rental.create({
         data: {
-          userId: Number(userId),
+          userId: req.user.id,
           carId: Number(carId),
           retirada: new Date(retirada),
           devolucao: new Date(devolucao),
@@ -50,14 +50,8 @@ async function createRental(req, res) {
 
 async function listMyRentals(req, res) {
   try {
-    const { userId } = req.query;
-
-    if (!userId) {
-      return res.status(400).json({ error: 'Informe o userId' });
-    }
-
     const rentals = await prisma.rental.findMany({
-      where: { userId: Number(userId) },
+      where: { userId: req.user.id },
       include: { car: true },
       orderBy: { createdAt: 'desc' },
     });
@@ -74,8 +68,12 @@ async function cancelRental(req, res) {
     const id = Number(req.params.id);
 
     const rental = await prisma.rental.findUnique({ where: { id } });
-    if (!rental) {
+    if (!rental || rental.userId !== req.user.id) {
       return res.status(404).json({ error: 'Locação não encontrada' });
+    }
+    // Repetir o cancelamento liberaria um carro já alugado por outra pessoa
+    if (rental.status !== 'ATIVA') {
+      return res.status(409).json({ error: 'Esta locação não está ativa' });
     }
 
     await prisma.$transaction([

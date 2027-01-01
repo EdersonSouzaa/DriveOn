@@ -9,6 +9,11 @@ async function request(path, options = {}) {
   const contentType = response.headers.get('content-type') || '';
   const data = contentType.includes('application/json') ? await response.json() : null;
 
+  // Sessão vencida: o AuthContext escuta e leva de volta ao login
+  if (response.status === 401 && path !== '/auth/login') {
+    window.dispatchEvent(new Event('driveon:sessao-encerrada'));
+  }
+
   if (!response.ok) {
     throw new Error(data?.error || 'Erro ao comunicar com o servidor');
   }

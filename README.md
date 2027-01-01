@@ -72,6 +72,8 @@ O objetivo principal do **DriveOn** é:
    - Copie `backend/.env.example` para `backend/.env` e preencha:
      - `DATABASE_URL`: conexão com pool (host com `-pooler`), usada pela API.
      - `DIRECT_URL`: conexão direta (mesmo host, sem `-pooler`), usada pelas migrations.
+     - `AUTH_SECRET`: texto longo e aleatório que assina o login.
+     - `ADMIN_CODE`: código exigido para cadastrar administradores.
 
 4. **Rode as migrations e o seed inicial (cria os carros de exemplo):**
    ```bash
@@ -91,6 +93,11 @@ O objetivo principal do **DriveOn** é:
    npm run build      # gera frontend/dist
    NODE_ENV=production npm start   # backend serve a API e o frontend buildado na porta 3001
    ```
+
+### Deploy na Vercel
+
+O `vercel.json` publica o frontend e a API (`api/index.js`) no mesmo endereço. Configure no projeto as
+variáveis `DATABASE_URL`, `DIRECT_URL`, `AUTH_SECRET` e `ADMIN_CODE`.
 
 ### 📊 Relatórios e Controle
 
