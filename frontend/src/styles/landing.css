@@ -44,6 +44,11 @@
   object-position: 42% 50%;
 }
 
+/* Linha que acompanha a curva da foto */
+.hero__lane {
+  display: none;
+}
+
 .hero__text {
   padding: var(--space-8) var(--gutter) 7rem;
 }
@@ -93,7 +98,24 @@
     font-size: min(var(--text-hero), 5.4vw, 11svh);
   }
 
+  .hero__lane {
+    position: relative;
+    grid-area: 1 / 1;
+    align-self: stretch;
+    display: block;
+    margin: -1.25rem -1.25rem -1.25rem -3rem;
+    border: 2px solid var(--destaque-300);
+    border-left: 0;
+    border-radius: 0 60vh 60vh 0;
+    pointer-events: none;
+  }
+
+  .hero__photo {
+    grid-area: 1 / 1;
+  }
+
   .hero__text {
+    grid-column: 2;
     padding: 2.5rem var(--gutter) 2.5rem clamp(1.5rem, 3vw, 3.5rem);
   }
 
@@ -375,8 +397,9 @@
   gap: var(--space-6);
 }
 
-.trust__photo img {
+.trust__photo > div {
   width: calc(100% - var(--gutter));
+  overflow: hidden;
   border-radius: var(--curve-lg);
 }
 
@@ -422,6 +445,10 @@
     gap: clamp(2rem, 5vw, 6rem);
   }
 
+  .trust__photo > div {
+    width: 100%;
+  }
+
   .trust__photo img {
     width: 100%;
     max-height: 38rem;
@@ -439,10 +466,12 @@
 
 /* Como funciona: os passos ficam dentro da curva de pista da marca */
 .track {
+  position: relative;
   display: grid;
   gap: var(--space-12);
-  margin-right: var(--gutter);
-  padding: 3.5rem 3.5rem 3.5rem var(--gutter);
+  /* Começa fora da tela para a pista sair da borda */
+  margin: 0 var(--gutter) 0 -4rem;
+  padding: 3.5rem 3.5rem 3.5rem calc(var(--gutter) + 4rem);
   border: solid var(--destaque-300);
   border-width: 14px 14px 14px 0;
   border-radius: 0 7rem 7rem 0;
@@ -470,7 +499,7 @@
   .track {
     grid-template-columns: repeat(3, 1fr);
     margin-right: clamp(4rem, 8vw, 10rem);
-    padding: 5rem 11rem 5.5rem var(--edge);
+    padding: 5rem 11rem 5.5rem calc(max(var(--gutter), (100vw - var(--wrap)) / 2) + 4rem);
     border-width: 22px 22px 22px 0;
     border-radius: 0 99rem 99rem 0;
   }
@@ -636,13 +665,13 @@
 }
 
 .footer nav a,
-.footer__bottom a {
+.footer__bottom :is(a, button) {
   display: inline-flex;
   align-items: center;
   min-height: 2.75rem;
 }
 
-.footer a:hover {
+.footer :is(a, button):hover {
   color: var(--destaque-300);
 }
 

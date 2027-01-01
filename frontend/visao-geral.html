@@ -79,6 +79,7 @@
     <header>
       <button type="button" data-modo="colunas" aria-pressed="true">Em colunas</button>
       <button type="button" data-modo="tira" aria-pressed="false">Tira única</button>
+      <button type="button" id="animar">Abrir com animações</button>
     </header>
     <main id="palco" aria-label="Landing page completa"></main>
 
@@ -157,9 +158,10 @@
         coluna.hidden = false;
         quadro.addEventListener('load', () => {
           const doc = quadro.contentDocument;
+          doc.documentElement.dataset.motion = 'off';
           const estilo = doc.createElement('style');
-          // Mostra as seções já animadas e mantém o hero com a altura de uma tela de 900px, mesmo com o quadro esticado.
-          estilo.textContent = '@media(min-width:64rem){.hero__photo{min-height:628px!important}} html{overflow:hidden} .landing *{animation:none!important}';
+          // Mostra as seções prontas, sem animação, e mantém o hero com a altura de uma tela de 900px, mesmo com o quadro esticado.
+          estilo.textContent = '@media(min-width:64rem){.hero__photo{min-height:628px!important}} html{overflow:hidden}';
           doc.head.append(estilo);
           const carregarFotos = () => doc.querySelectorAll('img[loading=lazy]').forEach((img) => (img.loading = 'eager'));
           new MutationObserver(carregarFotos).observe(doc.body, { childList: true, subtree: true });
@@ -172,7 +174,15 @@
         quadro.src = '/';
       });
 
-      document.querySelectorAll('button').forEach((botao, _, todos) =>
+      // Liga as animações mesmo com "reduzir movimento" no sistema e abre a página.
+      const animar = () => {
+        localStorage.setItem('driveon_animacoes', 'on');
+        location.href = '/';
+      };
+      document.getElementById('animar').addEventListener('click', animar);
+      if (location.hash === '#animar') animar();
+
+      document.querySelectorAll('[data-modo]').forEach((botao, _, todos) =>
         botao.addEventListener('click', () => {
           modo = botao.dataset.modo;
           todos.forEach((b) => b.setAttribute('aria-pressed', b === botao));

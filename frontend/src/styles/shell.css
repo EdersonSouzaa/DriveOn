@@ -43,8 +43,13 @@
   white-space: nowrap;
 }
 
+.nav__link {
+  background: linear-gradient(var(--destaque-300), var(--destaque-300)) no-repeat 0 calc(50% + 0.9em) / 0 2px;
+  transition: background-size 320ms var(--ease);
+}
+
 .nav__link:hover {
-  color: var(--destaque-300);
+  background-size: 100% 2px;
 }
 
 .nav__link--strong {

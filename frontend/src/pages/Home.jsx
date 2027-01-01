@@ -7,8 +7,10 @@ import CarSpecs from '../components/ui/CarSpecs';
 import Field from '../components/ui/Field';
 import Icon from '../components/ui/Icon';
 import Photo from '../components/ui/Photo';
+import Words from '../components/ui/Words';
 import { useAuth } from '../context/AuthContext';
 import { carsApi } from '../api/carsApi';
+import { motionOn, useMotionToggle, useReveal } from '../lib/motion';
 
 const CHECKLIST = [
   'Revisão completa antes de cada retirada',
@@ -110,7 +112,7 @@ const TESTIMONIALS = [
 
 const currencyFormatter = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
 
-function CountUp({ end, suffix = '', duration = 1400 }) {
+function CountUp({ end, suffix = '', decimals = 0, duration = 1800 }) {
   const [value, setValue] = useState(0);
   const ref = useRef(null);
   const started = useRef(false);
@@ -119,7 +121,7 @@ function CountUp({ end, suffix = '', duration = 1400 }) {
     const el = ref.current;
     if (!el) return undefined;
 
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (!motionOn()) {
       setValue(end);
       return undefined;
     }
@@ -134,7 +136,7 @@ function CountUp({ end, suffix = '', duration = 1400 }) {
             function tick(now) {
               const progress = Math.min((now - startTime) / duration, 1);
               const eased = 1 - Math.pow(1 - progress, 3);
-              setValue(Math.round(end * eased));
+              setValue(end * eased);
               if (progress < 1) requestAnimationFrame(tick);
             }
 
@@ -152,7 +154,7 @@ function CountUp({ end, suffix = '', duration = 1400 }) {
 
   return (
     <span ref={ref}>
-      {value}
+      {value.toFixed(decimals)}
       {suffix}
     </span>
   );
@@ -197,7 +199,7 @@ function Categories() {
     <div className="range">
       {FLEET.map((item) => (
         <article className="range__row" key={item.title}>
-          <div className="range__photo">
+          <div className="range__photo" data-reveal="photo">
             <Photo
               name={item.photo}
               widths={[800, 1600]}
@@ -207,17 +209,19 @@ function Categories() {
             />
           </div>
           <div className="range__text">
-            <h3>{item.title}</h3>
-            <p className="range__desc">{item.description}</p>
+            <h3 data-reveal="words">
+              <Words>{item.title}</Words>
+            </h3>
+            <p className="range__desc" data-reveal="up">{item.description}</p>
             <ul className="range__features">
-              {item.features.map((feature) => (
-                <li key={feature.label}>
+              {item.features.map((feature, index) => (
+                <li key={feature.label} data-reveal="side" style={{ '--i': index + 1 }}>
                   <Icon name={feature.icon} />
                   {feature.label}
                 </li>
               ))}
             </ul>
-            <p className="price price--lg">
+            <p className="price price--lg" data-reveal="up" style={{ '--i': 3 }}>
               <span>A partir de</span>
               <strong>{item.price}</strong>
             </p>
@@ -246,7 +250,7 @@ function LiveFleet() {
 
   function slide(direction) {
     const card = rail.current.firstElementChild;
-    rail.current.scrollBy({ left: direction * (card.offsetWidth + 24) });
+    rail.current.scrollBy({ left: direction * (card.offsetWidth + 32) });
   }
 
   if (!cars.length) return null;
@@ -254,7 +258,9 @@ function LiveFleet() {
   return (
     <section className="section showcase">
       <div className="wrap section__head">
-        <h2 className="title">Carros disponíveis para locação</h2>
+        <h2 className="title" data-reveal="words">
+          <Words>Carros disponíveis para locação</Words>
+        </h2>
         <div className="arrows">
           <button type="button" className="icon-btn" onClick={() => slide(-1)} aria-label="Carros anteriores">
             <Icon name="arrow-left" size={24} />
@@ -266,8 +272,8 @@ function LiveFleet() {
       </div>
 
       <ul className="rail" ref={rail}>
-        {cars.map((car) => (
-          <li key={car.id}>
+        {cars.map((car, index) => (
+          <li key={car.id} data-reveal="side" style={{ '--i': Math.min(index, 3) * 1.5 }}>
             <Link to={`/tela_carros?busca=${encodeURIComponent(car.nome)}`} className="car-card">
               <div className="car-card__photo">
                 <CarPhoto car={car} alt="" sizes="(min-width: 60rem) 38rem, 84vw" />
@@ -295,7 +301,7 @@ function Testimonials() {
 
   return (
     <div className="voices">
-      <figure className="quote" aria-live="polite">
+      <figure className="quote" aria-live="polite" data-reveal="photo">
         <div className="quote__body" key={active}>
           <blockquote>{current.quote}</blockquote>
           <figcaption>
@@ -306,11 +312,13 @@ function Testimonials() {
       </figure>
 
       <div className="voices__side">
-        <h2 className="title">Resultados reais de quem já alugou</h2>
-        <p className="lead">Experiências de clientes que já usaram a DriveOn.</p>
+        <h2 className="title" data-reveal="words">
+          <Words>Resultados reais de quem já alugou</Words>
+        </h2>
+        <p className="lead" data-reveal="up">Experiências de clientes que já usaram a DriveOn.</p>
         <ul className="voices__names">
           {TESTIMONIALS.map((item, index) => (
-            <li key={item.name}>
+            <li key={item.name} data-reveal="side" style={{ '--i': index }}>
               <button type="button" aria-pressed={active === index} onClick={() => setActive(index)}>
                 {item.name}
               </button>
@@ -332,16 +340,19 @@ function Testimonials() {
 
 export default function Home() {
   const { user } = useAuth();
+  const page = useRef(null);
+  const [animated, toggleAnimated] = useMotionToggle();
+  useReveal(page);
   const isAdmin = user?.tipoUsuario === 'ADMINISTRADOR';
   const dashboardPath = isAdmin ? '/tela_admin' : '/tela_usuario';
 
   return (
-    <div className="landing">
+    <div className="landing" ref={page}>
       <Navbar />
 
       <main>
         <section className="hero on-dark">
-          <div className="hero__photo">
+          <div className="hero__photo" data-reveal="photo">
             <img
               src="/assets/vehicles/hero/hero-sedan-mountain-1800.webp"
               srcSet="/assets/vehicles/hero/hero-sedan-mountain-1000.webp 1000w, /assets/vehicles/hero/hero-sedan-mountain-1800.webp 1800w, /assets/vehicles/hero/hero-sedan-mountain-2800.webp 2800w"
@@ -353,13 +364,17 @@ export default function Home() {
             />
           </div>
 
+          <span className="hero__lane" aria-hidden="true" />
+
           <div className="hero__text">
-            <h1>Alugue carros com praticidade e&nbsp;segurança</h1>
-            <p className="lead">
+            <h1 data-reveal="words">
+              <Words>{'Alugue carros com praticidade e\u00a0segurança'}</Words>
+            </h1>
+            <p className="lead" data-reveal="up">
               Plataforma completa para locação de veículos com gestão inteligente, preços transparentes e
               processo 100% digital e seguro.
             </p>
-            <div className="actions">
+            <div className="actions" data-reveal="up">
               <Link to={user ? dashboardPath : '/signup'} className="btn btn--primary btn--lg">
                 {user ? 'Ir para meu painel' : 'Começar agora'}
                 <Icon name="arrow-right" />
@@ -378,24 +393,26 @@ export default function Home() {
         )}
 
         <section className="section wrap intro" id="beneficios">
-          <h2 className="title title--xl">Gestão completa da sua locação</h2>
-          <p className="lead">
+          <h2 className="title title--xl" data-reveal="words">
+          <Words>Gestão completa da sua locação</Words>
+        </h2>
+          <p className="lead" data-reveal="up" style={{ '--i': 3 }}>
             Tudo o que você precisa para alugar com confiança, do cadastro à devolução do veículo.
           </p>
           <dl className="figures">
-            <div>
+            <div data-reveal="up">
               <dt>Clientes ativos</dt>
               <dd>
                 <CountUp end={500} suffix="+" />
               </dd>
             </div>
-            <div>
+            <div data-reveal="up" style={{ '--i': 2 }}>
               <dt>Locações realizadas</dt>
               <dd>
                 <CountUp end={1000} suffix="+" />
               </dd>
             </div>
-            <div>
+            <div data-reveal="up" style={{ '--i': 4 }}>
               <dt>Satisfação</dt>
               <dd>
                 <CountUp end={98} suffix="%" />
@@ -407,8 +424,10 @@ export default function Home() {
         <section className="section section--mist" id="frota">
           <div className="wrap section__head">
             <div>
-              <h2 className="title title--xl">Exemplos da nossa frota</h2>
-              <p className="lead">Confira alguns dos veículos disponíveis para locação</p>
+              <h2 className="title title--xl" data-reveal="words">
+          <Words>Exemplos da nossa frota</Words>
+        </h2>
+              <p className="lead" data-reveal="up">Confira alguns dos veículos disponíveis para locação</p>
             </div>
             <Link to="/tela_carros" className="btn btn--line btn--lg">
               Ver frota completa
@@ -422,11 +441,13 @@ export default function Home() {
 
         <section className="benefits">
           <div className="benefits__text">
-            <h2 className="title">Frota sempre pronta para rodar</h2>
-            <p className="lead">Monitoramos manutenção e documentação de cada veículo antes de toda locação.</p>
+            <h2 className="title" data-reveal="words">
+          <Words>Frota sempre pronta para rodar</Words>
+        </h2>
+            <p className="lead" data-reveal="up">Monitoramos manutenção e documentação de cada veículo antes de toda locação.</p>
             <ul className="checklist">
-              {CHECKLIST.map((item) => (
-                <li key={item}>
+              {CHECKLIST.map((item, index) => (
+                <li key={item} data-reveal="side" style={{ '--i': index * 2 + 1 }}>
                   <Icon name="check" />
                   {item}
                 </li>
@@ -434,7 +455,7 @@ export default function Home() {
             </ul>
           </div>
 
-          <div className="benefits__photo">
+          <div className="benefits__photo" data-reveal="photo-right">
             <Photo
               name="vehicles/electric/electric-ioniq6n-studio"
               widths={[800, 1600]}
@@ -445,18 +466,18 @@ export default function Home() {
           </div>
 
           <div className="benefits__more">
-            <article>
+            <article data-reveal="up">
               <h3>Cadastro em minutos</h3>
               <p>Crie sua conta, envie os documentos e comece a alugar sem burocracia.</p>
             </article>
-            <article>
+            <article data-reveal="up" style={{ '--i': 2 }}>
               <h3>Preço justo</h3>
               <p>Simulação transparente, sem taxas escondidas na hora de fechar a locação.</p>
               <p className="price">
                 Diária a partir de <strong>R$ 100,00</strong>
               </p>
             </article>
-            <article>
+            <article data-reveal="up" style={{ '--i': 4 }}>
               <h3>Suporte dedicado, sempre com você</h3>
               <p>Time disponível para ajudar antes, durante e depois da sua locação, todos os dias.</p>
             </article>
@@ -465,21 +486,25 @@ export default function Home() {
 
         <section className="section trust" id="confianca">
           <figure className="trust__photo">
-            <Photo
-              name="banners/driver-cockpit"
-              widths={[800, 1500]}
-              ratio={1.5}
-              sizes="(min-width: 60rem) 58vw, 100vw"
-              alt="Motorista ao volante, visto do banco do passageiro"
-            />
-            <figcaption>
-              <strong>99.9%</strong>
+            <div data-reveal="photo">
+              <Photo
+                name="banners/driver-cockpit"
+                widths={[800, 1500]}
+                ratio={1.5}
+                sizes="(min-width: 60rem) 58vw, 100vw"
+                alt="Motorista ao volante, visto do banco do passageiro"
+              />
+            </div>
+            <figcaption data-reveal="up">
+              <strong>
+                <CountUp end={99.9} decimals={1} suffix="%" />
+              </strong>
               Frota revisada e disponível o ano todo
             </figcaption>
           </figure>
           <ul className="trust__list wrap">
-            {TRUST_ITEMS.map((item) => (
-              <li key={item.title}>
+            {TRUST_ITEMS.map((item, index) => (
+              <li key={item.title} data-reveal="up" style={{ '--i': index * 2 }}>
                 <Icon name={item.icon} size={28} />
                 <h2>{item.title}</h2>
                 <p>{item.text}</p>
@@ -490,8 +515,10 @@ export default function Home() {
 
         <section className="section section--brand on-dark" id="como-funciona">
           <div className="wrap section__head">
-            <h2 className="title title--xl">Como funciona</h2>
-            <p className="lead">Simples, rápido e seguro</p>
+            <h2 className="title title--xl" data-reveal="words">
+          <Words>Como funciona</Words>
+        </h2>
+            <p className="lead" data-reveal="up">Simples, rápido e seguro</p>
           </div>
           <ol className="track">
             {STEPS.map((step, index) => (
@@ -512,11 +539,13 @@ export default function Home() {
 
         <section className="cta">
           <div className="cta__text">
-            <h2 className="title title--xl">Pronto para alugar seu próximo carro?</h2>
-            <p className="lead">
+            <h2 className="title title--xl" data-reveal="words">
+          <Words>Pronto para alugar seu próximo carro?</Words>
+        </h2>
+            <p className="lead" data-reveal="up">
               Cadastre-se agora e tenha acesso à nossa frota completa de veículos com preços transparentes.
             </p>
-            <div className="actions">
+            <div className="actions" data-reveal="up" style={{ '--i': 1 }}>
               {user ? (
                 <Link to={dashboardPath} className="btn btn--primary btn--lg">
                   Ir para meu painel
@@ -534,7 +563,7 @@ export default function Home() {
               )}
             </div>
           </div>
-          <div className="cta__photo">
+          <div className="cta__photo" data-reveal="photo-right">
             <Photo
               name="vehicles/electric/electric-kia-ev6-coast"
               widths={[1000, 2200]}
@@ -548,7 +577,7 @@ export default function Home() {
       <footer className="footer on-dark">
         <div className="wrap">
           <div className="footer__grid">
-            <div className="footer__brand">
+            <div className="footer__brand" data-reveal="up">
               <Brand />
               <p>
                 Plataforma completa para locação de veículos com gestão inteligente, preços transparentes e
@@ -556,7 +585,7 @@ export default function Home() {
               </p>
             </div>
 
-            <nav aria-labelledby="footer-produto">
+            <nav aria-labelledby="footer-produto" data-reveal="up" style={{ '--i': 2 }}>
               <h2 id="footer-produto">Produto</h2>
               <ul>
                 <li>
@@ -571,7 +600,7 @@ export default function Home() {
               </ul>
             </nav>
 
-            <nav aria-labelledby="footer-conta">
+            <nav aria-labelledby="footer-conta" data-reveal="up" style={{ '--i': 4 }}>
               <h2 id="footer-conta">Conta</h2>
               <ul>
                 <li>
@@ -584,10 +613,13 @@ export default function Home() {
             </nav>
           </div>
 
-          <p className="footer__bottom">
+          <div className="footer__bottom">
             <span>© 2026 DriveOn — Projeto web universitário</span>
+            <button type="button" onClick={toggleAnimated}>
+              {animated ? 'Desativar animações' : 'Ativar animações'}
+            </button>
             <a href="/assets/creditos.txt">Créditos das fotos</a>
-          </p>
+          </div>
           <BrandName />
         </div>
       </footer>

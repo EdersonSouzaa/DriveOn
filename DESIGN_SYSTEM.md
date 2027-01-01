@@ -118,19 +118,21 @@ As linhas da frota no administrativo respondem à largura da própria lista, com
 | `--slow` | 640ms | Zoom da foto no cartão e aviso |
 | `--ease` | `cubic-bezier(0.2, 0.7, 0.2, 1)` | Curva padrão |
 
-Todo o movimento de entrada fica em [motion.css](frontend/src/styles/motion.css) e segue a curva, do lado reto para o redondo.
+O movimento fica em [motion.css](frontend/src/styles/motion.css) e segue a curva, do lado reto para o redondo. [motion.js](frontend/src/lib/motion.js) decide se ele roda.
 
 | Onde | O que acontece |
 | --- | --- |
-| Abertura da página inicial | A foto se abre, o texto sobe em sequência e a busca entra pela esquerda |
-| Fotos das seções | Abrem-se em "D" conforme a rolagem e assentam no tamanho final |
-| Títulos e listas | Sobem 48px e aparecem, uma coluna após a outra |
-| Como funciona | A pista é desenhada e os três passos surgem dentro dela |
-| Vitrine | O trilho de carros chega pela direita |
-| Entrada e cadastro | A foto assenta e o formulário sobe |
-| Áreas logadas | Título, indicadores e cartões aparecem em sequência |
+| Abertura | O menu desce, a foto se abre em "D", o título sobe palavra por palavra e a busca entra pela esquerda. Um ponto de luz percorre a linha em volta da foto |
+| Títulos | Sobem palavra por palavra (`<Words>` em `data-reveal="words"`) |
+| Fotos | Abrem em curva e assentam no tamanho final (`photo` e `photo-right`) |
+| Listas e cartões | Entram em sequência (`up` e `side`; `--i` define a ordem) |
+| Ícones | São desenhados a traço |
+| Números | Contam até o valor |
+| Como funciona | A faixa se alarga, a pista é desenhada e uma luz dá voltas nela |
+| Rolagem | Linha de progresso sob o menu e profundidade nas fotos, no computador |
+| Áreas logadas, entrada e cadastro | Título, indicadores e cartões em sequência |
 
-Navegadores sem `animation-timeline` mostram as seções já no lugar. Com `prefers-reduced-motion`, nenhuma dessas animações roda.
+**Ligar e desligar.** Por padrão, vale o "reduzir movimento" do sistema. O botão no rodapé da página inicial muda isso e guarda a escolha no navegador. Desligado, todo o conteúdo aparece pronto. Os efeitos ligados à posição da rolagem só rodam em navegadores com `animation-timeline`; os demais funcionam em todos.
 
 ## 6. Componentes
 

@@ -133,10 +133,9 @@ p {
   clip-path: inset(50%);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
+/* Animações desligadas pelo sistema ou pelo botão do rodapé (lib/motion.js) */
+html[data-motion='off'] {
+  scroll-behavior: auto;
 
   *,
   *::before,
