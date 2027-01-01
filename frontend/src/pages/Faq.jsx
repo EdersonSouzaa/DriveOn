@@ -88,7 +88,12 @@ export default function Faq() {
         {FAQS.map((faq, index) => {
           const open = openIndex === index;
           return (
-            <section key={faq.pergunta} className={`faq__item${open ? ' is-open' : ''}`}>
+            <section
+              key={faq.pergunta}
+              className={`faq__item${open ? ' is-open' : ''}`}
+              data-reveal="up"
+              style={{ '--i': index }}
+            >
               <h2>
                 <button
                   type="button"

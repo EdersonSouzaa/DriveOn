@@ -5,12 +5,13 @@ const {
   listClients,
   deleteClient,
 } = require('../controllers/userController');
+const { requireAuth } = require('../middlewares/auth');
 
 const router = Router();
 
-router.get('/profile', getProfile);
-router.put('/profile', updateProfile);
-router.get('/clients', listClients);
-router.delete('/clients/:id', deleteClient);
+router.get('/profile', requireAuth(), getProfile);
+router.put('/profile', requireAuth(), updateProfile);
+router.get('/clients', requireAuth('ADMINISTRADOR'), listClients);
+router.delete('/clients/:id', requireAuth('ADMINISTRADOR'), deleteClient);
 
 module.exports = router;

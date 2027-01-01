@@ -1,6 +1,7 @@
 const bcrypt = require('bcrypt');
 const prisma = require('../lib/prisma');
 const { sanitizeUser } = require('../utils/sanitizeUser');
+const { startSession, endSession, safeEqual } = require('../utils/session');
 
 const SALT_ROUNDS = 10;
 
@@ -22,6 +23,13 @@ async function signup(req, res) {
       return res.status(400).json({ error: 'Campos obrigatórios não preenchidos' });
     }
 
+    if (tipoUsuario === 'ADMINISTRADOR') {
+      const codigo = process.env.ADMIN_CODE;
+      if (!codigo || !safeEqual(codigoVerificacao || '', codigo)) {
+        return res.status(403).json({ error: 'Código de verificação inválido' });
+      }
+    }
+
     const usuarioExistente = await prisma.user.findUnique({ where: { email } });
     if (usuarioExistente) {
       return res.status(409).json({ error: 'Este email já está cadastrado' });
@@ -39,7 +47,6 @@ async function signup(req, res) {
         cnh: tipoUsuario === 'CLIENTE' ? cnh : null,
         telefone: tipoUsuario === 'CLIENTE' ? telefone : null,
         cargo: tipoUsuario === 'ADMINISTRADOR' ? cargo : null,
-        codigoVerificacao: tipoUsuario === 'ADMINISTRADOR' ? codigoVerificacao : null,
       },
     });
 
@@ -64,6 +71,7 @@ async function login(req, res) {
       return res.status(401).json({ error: 'Credenciais inválidas' });
     }
 
+    startSession(res, usuario.id);
     return res.status(200).json(sanitizeUser(usuario));
   } catch (error) {
     console.error('Erro no login:', error);
@@ -71,4 +79,9 @@ async function login(req, res) {
   }
 }
 
-module.exports = { signup, login };
+function logout(req, res) {
+  endSession(res);
+  return res.json({ message: 'Sessão encerrada' });
+}
+
+module.exports = { signup, login, logout };

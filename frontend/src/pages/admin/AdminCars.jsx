@@ -149,8 +149,8 @@ export default function AdminCars() {
       <ul className="fleet" aria-busy={loading}>
         {loading && [1, 2, 3].map((n) => <li className="skeleton fleet__skeleton" key={n} />)}
 
-        {filteredCars.map((car) => (
-          <li className="fleet__row" key={car.id}>
+        {filteredCars.map((car, index) => (
+          <li className="fleet__row" key={car.id} data-reveal="up" style={{ '--i': index % 4 }}>
             <CarPhoto car={car} sizes="(min-width: 48rem) 13rem, 40vw" />
             <h2>{car.nome}</h2>
             <p className="plate">{car.placa}</p>

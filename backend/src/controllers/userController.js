@@ -2,11 +2,7 @@ const prisma = require('../lib/prisma');
 
 async function getProfile(req, res) {
   try {
-    const { email } = req.query;
-
-    if (!email) {
-      return res.status(400).json({ error: 'Informe o email do usuário' });
-    }
+    const { email } = req.user;
 
     const usuario = await prisma.user.findUnique({
       where: { email },
@@ -33,11 +29,8 @@ async function getProfile(req, res) {
 
 async function updateProfile(req, res) {
   try {
-    const { email, nome, telefone, cpf, cnh } = req.body;
-
-    if (!email) {
-      return res.status(400).json({ error: 'Informe o email do usuário' });
-    }
+    const { email } = req.user;
+    const { nome, telefone, cpf, cnh } = req.body;
 
     const usuario = await prisma.user.update({
       where: { email },

@@ -66,8 +66,8 @@ export default function History() {
       <section className="rentals" aria-busy={loading}>
         {loading && <div className="skeleton rentals__skeleton" />}
 
-        {rentals.map((rental) => (
-          <article className="rental" key={rental.id}>
+        {rentals.map((rental, index) => (
+          <article className="rental" key={rental.id} data-reveal="up" style={{ '--i': index % 3 }}>
             <CarPhoto car={rental.car} sizes="(min-width: 60rem) 26rem, 100vw" />
 
             <div className="rental__body">

@@ -8,3 +8,4 @@ backend/dist/
 
 # prisma
 backend/prisma/*.db
+.vercel

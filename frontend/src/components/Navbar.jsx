@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { useHideOnScroll } from '../lib/motion';
 import Brand from './ui/Brand';
 import Icon from './ui/Icon';
 
@@ -13,22 +14,12 @@ const NAV_LINKS = [
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [hidden, setHidden] = useState(false);
+  const hidden = useHideOnScroll();
   const { user, logout } = useAuth();
 
   useEffect(() => {
-    let last = window.scrollY;
-
     function onScroll() {
-      // Ignora o efeito elástico do celular no topo e no fim da página
-      const end = document.documentElement.scrollHeight - window.innerHeight;
-      const y = Math.max(0, Math.min(window.scrollY, end));
-      setScrolled(y > 40);
-
-      if (y <= 80) setHidden(false);
-      else if (Math.abs(y - last) < 8) return;
-      else setHidden(y > last);
-      last = y;
+      setScrolled(window.scrollY > 40);
     }
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });

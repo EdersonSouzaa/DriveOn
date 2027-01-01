@@ -1,18 +1,11 @@
 import { useEffect, useState } from 'react';
 
-// Animações: seguem o "reduzir movimento" do sistema até a pessoa escolher no rodapé.
+// Animações: ligadas por padrão; o botão no rodapé da página inicial desliga em todo o site.
 const KEY = 'driveon_animacoes';
 const root = document.documentElement;
-const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-
-function applyMotion() {
-  const choice = localStorage.getItem(KEY);
-  root.dataset.motion = choice || (reduced.matches ? 'off' : 'on');
-}
 
 export function startMotion() {
-  applyMotion();
-  reduced.addEventListener('change', applyMotion);
+  root.dataset.motion = localStorage.getItem(KEY) || 'on';
 }
 
 export const motionOn = () => root.dataset.motion === 'on';
@@ -22,7 +15,7 @@ export function useMotionToggle() {
 
   function toggle() {
     localStorage.setItem(KEY, on ? 'off' : 'on');
-    applyMotion();
+    startMotion();
     setOn(!on);
   }
 
@@ -53,4 +46,29 @@ export function useReveal(ref) {
       mutations.disconnect();
     };
   }, [ref]);
+}
+
+// Barra inteligente: true ao rolar para baixo, false ao subir ou perto do topo.
+export function useHideOnScroll() {
+  const [hidden, setHidden] = useState(false);
+
+  useEffect(() => {
+    let last = window.scrollY;
+
+    function onScroll() {
+      // Ignora o efeito elástico do celular no topo e no fim da página
+      const end = document.documentElement.scrollHeight - window.innerHeight;
+      const y = Math.max(0, Math.min(window.scrollY, end));
+
+      if (y <= 80) setHidden(false);
+      else if (Math.abs(y - last) < 8) return;
+      else setHidden(y > last);
+      last = y;
+    }
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  return hidden;
 }

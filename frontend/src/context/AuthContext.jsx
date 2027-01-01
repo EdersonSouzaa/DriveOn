@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState } from 'react';
+import { authApi } from '../api/authApi';
 
 const AuthContext = createContext(null);
 const STORAGE_KEY = 'driveon_user';
@@ -17,12 +18,19 @@ export function AuthProvider({ children }) {
     }
   }, [user]);
 
+  useEffect(() => {
+    const onExpired = () => setUser(null);
+    window.addEventListener('driveon:sessao-encerrada', onExpired);
+    return () => window.removeEventListener('driveon:sessao-encerrada', onExpired);
+  }, []);
+
   function login(userData) {
     setUser(userData);
   }
 
   function logout() {
     setUser(null);
+    authApi.logout().catch((error) => console.error('Erro ao encerrar a sessão:', error));
   }
 
   return (

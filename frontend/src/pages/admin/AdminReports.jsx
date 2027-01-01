@@ -129,7 +129,7 @@ export default function AdminReports() {
       {aviso && <Alert>{aviso}</Alert>}
 
       <div className="reports">
-        <section className="report">
+        <section className="report" data-reveal="up">
           <Icon name="car" size={32} />
           <h2>Relatório de Frota</h2>
           <p>Status atual dos veículos, quilometragem e necessidade de manutenção.</p>
@@ -143,7 +143,7 @@ export default function AdminReports() {
           </button>
         </section>
 
-        <section className="report">
+        <section className="report" data-reveal="up" style={{ '--i': 2 }}>
           <Icon name="users" size={32} />
           <h2>Histórico de Clientes</h2>
           <p>Listagem completa de usuários ativos, reservas concluídas e inadimplência.</p>
