@@ -6,6 +6,11 @@
   padding-block: var(--section);
 }
 
+/* A barra se esconde ao descer: as âncoras param no topo da seção */
+.section[id] {
+  scroll-margin-top: -5rem;
+}
+
 .section--mist {
   background: var(--neutro-50);
 }
@@ -77,12 +82,13 @@
   .hero {
     grid-template-columns: 62% 1fr;
     align-items: center;
-    padding: 5rem 0 7rem;
+    /* Barra (5rem) + folga para a linha da curva aparecer inteira */
+    padding: 7.25rem 0 7rem;
   }
 
   .hero__photo {
     height: 100%;
-    min-height: clamp(28rem, calc(100svh - 17rem), 48rem);
+    min-height: clamp(26rem, calc(100svh - 20.5rem), 48rem);
     border-radius: 0 50vh 50vh 0;
   }
 
@@ -129,12 +135,16 @@
 
 /* Notebooks com pouca altura: a busca continua visível na primeira tela */
 @media (min-width: 64rem) and (max-height: 50rem) {
+  .hero {
+    padding-top: 6.75rem;
+  }
+
   .hero h1 {
     font-size: min(var(--text-hero), 5.4vw, 9svh);
   }
 
   .hero__text {
-    padding-block: 1rem;
+    padding-block: 0;
   }
 
   .hero .lead {

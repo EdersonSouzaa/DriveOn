@@ -13,11 +13,22 @@ const NAV_LINKS = [
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [hidden, setHidden] = useState(false);
   const { user, logout } = useAuth();
 
   useEffect(() => {
+    let last = window.scrollY;
+
     function onScroll() {
-      setScrolled(window.scrollY > 40);
+      // Ignora o efeito elástico do celular no topo e no fim da página
+      const end = document.documentElement.scrollHeight - window.innerHeight;
+      const y = Math.max(0, Math.min(window.scrollY, end));
+      setScrolled(y > 40);
+
+      if (y <= 80) setHidden(false);
+      else if (Math.abs(y - last) < 8) return;
+      else setHidden(y > last);
+      last = y;
     }
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -39,7 +50,7 @@ export default function Navbar() {
   const initial = user?.nome ? user.nome.charAt(0).toUpperCase() : 'U';
 
   return (
-    <header className={`nav on-dark${scrolled ? ' nav--solid' : ''}${menuOpen ? ' is-open' : ''}`}>
+    <header className={`nav on-dark${scrolled ? ' nav--solid' : ''}${hidden ? ' nav--hidden' : ''}${menuOpen ? ' is-open' : ''}`}>
       <div className="wrap nav__inner">
         <Link to="/" className="nav__brand" onClick={closeMenu}>
           <Brand />

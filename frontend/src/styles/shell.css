@@ -4,7 +4,14 @@
   z-index: 40;
   inset: 0 0 auto;
   background: var(--marca-900);
-  transition: box-shadow var(--fast);
+  transition:
+    box-shadow var(--fast),
+    translate 420ms var(--ease);
+}
+
+/* Sai ao rolar para baixo e volta ao subir; com foco do teclado, fica visível */
+.nav--hidden:not(.is-open, :has(:focus-visible)) {
+  translate: 0 calc(-100% - 2px);
 }
 
 .nav--solid {
